@@ -12,7 +12,7 @@ const cut = s => {
 };
 const [m, l, d] = ['~M', '~L', '~D'], O = 'fill="none" stroke-width=';
 const parts = {
-  legs: `<path ${O}"14" d="${A.LEGS}"/><path fill="none" stroke="${d}" stroke-width="5" d="${A.LEGS}"/><path fill="none" d="${A.HAIRS}"/><path fill="${m}" d="${A.BODY}"/><path fill="${l}" stroke="none" d="${A.BELLY}"/><path fill="none" stroke="${d}" stroke-width="4" d="${A.RINGS}"/>`,
+  legs: `<path ${O}"14" d="${A.LEGS}"/><path fill="none" stroke="${d}" stroke-width="5" d="${A.LEGS}"/><path fill="${m}" d="${A.BODY}"/><path fill="${l}" stroke="none" d="${A.BELLY}"/>`,
   thigh: `<path ${O}"15" d="${A.SHIN}"/><path fill="none" stroke="${m}" stroke-width="6" d="${A.SHIN}"/><path fill="${m}" d="${A.THIGH}"/>`,
   head: `"/><circle cx="160" cy="97" r="36" fill="${m}"/><path fill="${l}" stroke="none" d="M135 116c10 16 34 18 48 4-14 5-32 5-48-4z"/>`,
 };
@@ -60,7 +60,7 @@ contract FleaArt is IFleaArt {
         return string.concat(
             '<g stroke-linecap="round" stroke-linejoin="round" stroke="${A.D}" stroke-width="5">',
             ${q(A.HALO)},
-            '<use href="#b" stroke="#fff6e6" stroke-width="19"/><g id="b">', _body(dna, wears), '</g></g>'
+            '<use href="#b" stroke="#fff" stroke-width="13"/><g id="b">', _body(dna, wears), '</g></g>'
         );
     }
 
@@ -69,7 +69,7 @@ contract FleaArt is IFleaArt {
         string memory s = string.concat(_it(w, 2), _legs(k), _it(w, 0), _thigh(k));
         s = string.concat(s, _it(w, 3), _it(w, 4), _it(w, 7));
         s = string.concat(s, _head(k, (dna >> 5) % 3), _eyes((dna >> 8) % 3));
-        s = string.concat(s, '<path fill="#ff8fa3" d="', _mouth((dna >> 11) % 3), '"/>');
+        s = string.concat(s, '<path fill="#f2949c" d="', _mouth((dna >> 11) % 3), '"/>');
         return string.concat(s, _it(w, 1), _it(w, 6), _it(w, 5));
     }
 

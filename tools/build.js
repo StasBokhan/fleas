@@ -1,5 +1,5 @@
 // Builds the site: node tools/build.js
-// fleas.html          the whole site with the Ink game, one file to upload
+// index.html          the whole site with the Ink game, one file to upload
 // site/practice.html  practice only, no wallet
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), at = f => path.join(root, f), read = f => fs.readFileSync(at(f), 'utf8');
 require('./art.js');
@@ -17,5 +17,5 @@ function page(net) {
 }
 fs.mkdirSync(at('site'), { recursive: true });
 fs.writeFileSync(at('site/practice.html'), page(false));
-fs.writeFileSync(at('fleas.html'), page(true));
-for (const f of ['site/practice.html', 'fleas.html']) console.log(f, (fs.statSync(at(f)).size / 1024).toFixed(0) + ' KB');
+fs.writeFileSync(at('index.html'), page(true));
+for (const f of ['site/practice.html', 'index.html']) console.log(f, (fs.statSync(at(f)).size / 1024).toFixed(0) + ' KB');

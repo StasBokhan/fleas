@@ -6,8 +6,8 @@ Fleas is on the Ink testnet right now. It is free and uses test ETH only.
 
 ## How it plays
 
-- The quilt is made of NFTs. Each row is a collection, each patch is one NFT, and the button on it shows whose wallet it is in.
-- Once a day your flea can jump to the patch next door in the same row, or to any patch with the same button.
+- The quilt is made of NFTs. Each row is a collection, each patch is one NFT, and the shape on it shows whose wallet it is in.
+- Once a day your flea can jump to the patch next door in the same row, or to any patch with the same shape.
 - Every fabric gives its own item, but every owner gives only one. A jump changes the fabric or the owner, never both, so each new item takes at least two jumps and some planning.
 - When a patch is sold, the flea on it moves to the new owner for free.
 - If someone's flea jumps onto your patch, you can hatch your own flea once for free.
@@ -20,7 +20,7 @@ Fleas never move anyone's NFTs and never ask for approvals: the contract only ch
 
 | File | What it is |
 |---|---|
-| `fleas.html` | The whole site in one file: practice without a wallet and the game on the Ink testnet |
+| `index.html` | The whole site in one file: practice without a wallet and the game on the Ink testnet |
 | `contracts/Fleas.sol` | The game itself: fleas, jumps, items, the diary |
 | `contracts/FleaArt.sol` | The NFT picture, drawn on-chain. Generated from `src/art.js` |
 | `contracts/TestQuilt.sol` | A practice quilt and a one-signature launch, for the testnet only |
@@ -29,17 +29,13 @@ Fleas never move anyone's NFTs and never ask for approvals: the contract only ch
 
 ## Put the site online
 
-1. Create a public repository on GitHub and upload `fleas.html`.
-2. Open Settings, then Pages. Under "Build and deployment" choose "Deploy from a branch", pick `main` and `/ (root)`, press Save.
-3. In a minute or two the site opens at `https://name.github.io/repository/fleas.html`.
-
-For a shorter address rename the file to `index.html` on GitHub. If you open the file straight from your computer, practice works but the wallet does not: wallets only connect to sites with an address.
+GitHub Pages serves `index.html` from the `main` branch. If you open the file straight from your computer, practice works but the wallet does not: wallets only connect to sites with an address.
 
 ## Launch a game on the Ink testnet
 
-The "Play on Ink" section has three steps: connect a wallet, get test ETH, press "Launch on testnet". One signature is enough, and your wallet becomes the owner of the game. One game has room for 300 fleas plus 700 free ones. When it is full, launch another.
+The "Play it on Ink" section has three steps: connect a wallet, get test ETH, press "Launch on testnet". One signature is enough, and your wallet becomes the owner of the game. One game has room for 300 fleas plus 700 free ones. When it is full, launch another.
 
-After the launch press "Copy link for friends". To make the site open your game without the long link, find `const GAME = '';` in `fleas.html` and put the game address between the quotes.
+After the launch press "Copy link for friends". To make the site open your game without the long link, find `const GAME = '';` in `index.html` and put the game address between the quotes.
 
 ## Change and check
 

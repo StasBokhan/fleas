@@ -49,7 +49,6 @@ const chain = {
   restLeft() { return this.mine ? Math.max(0, Math.ceil(this.mine.readyAt + 1 - this.now())) : 0; },
   ready() { return !this.busy && !!this.mine && this.restLeft() === 0; },
   title() { return this.mine ? patchName(this.mine.cell) : ''; },
-  under() { return ''; },
   // The patch may have been sold under the flea. The contract counts that ride at the next jump, the highlights know it already.
   asIf() {
     const f = this.mine;
@@ -299,7 +298,7 @@ function human(e) { // turns any error into words for a player
 
 // ---------------------------------------------------------------- the "Play on Ink" section
 const ether = v => (Number(v) / 1e18).toFixed(7).replace(/0+$/, '').replace(/\.$/, '');
-const clock = s => s < 60 ? `${s} s` : [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':').replace(/^00:/, '');
+const clock = s => s < 60 ? `${s}\u00a0s` : [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':').replace(/^00:/, '');
 const choices = list => list.map((w, i) => `<button class="btn alt" data-w="${i}">${esc(w.info.name)}</button>`).join('');
 function setup(message) {
   const N = T.net, c = chain, live = c.status === 'ok';
