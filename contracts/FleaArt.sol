@@ -21,7 +21,7 @@ contract FleaArt is IFleaArt {
     function tokenURI(Look calldata f) external pure returns (string memory) {
         bytes memory json = abi.encodePacked(
             '{"name":"', _nick(f.nick), ' #', f.id.toString(),
-            '","description":"A flea that lives on other people\'s NFTs. Once a day it jumps to the next number or to another NFT in the same wallet, and every new collection dresses it in something new.","attributes":[',
+            '","description":"A flea that lives on other people\'s NFTs. Once a day it jumps to the next number or to another NFT in the same wallet, and every collection dresses it in something of its own.","attributes":[',
             _traits(f), '],"image":"data:image/svg+xml;base64,', Base64.encode(bytes(image(f))), '"}'
         );
         return string.concat("data:application/json;base64,", Base64.encode(json));
@@ -96,7 +96,7 @@ contract FleaArt is IFleaArt {
         for (uint256 i; i < 64; ++i) n += (f.wears >> i) & 1;
         return string.concat(
             _number("Items", n), ",", _number("Jumps", f.jumps), ",", _number("Rides", f.rides), ',{"trait_type":"Lives on","value":"',
-            _fabric(f.col % ITEMS), '"},', _number("Patch number", f.num), _worn(f.wears)
+            _fabric(f.col % ITEMS), '"},', _number("Token", f.num), _worn(f.wears)
         );
     }
 
@@ -116,16 +116,16 @@ contract FleaArt is IFleaArt {
         s = string(out);
     }
 
-    /// Fabrics.
+    /// Collections.
     function _fabric(uint256 i) private pure returns (string memory) {
-        if (i == 0) return 'Stripes';
-        if (i == 1) return 'Tartan';
-        if (i == 2) return 'Dots';
-        if (i == 3) return 'Stars';
-        if (i == 4) return 'Waves';
-        if (i == 5) return 'Daisies';
-        if (i == 6) return 'Checks';
-        return 'Leopard';
+        if (i == 0) return 'Stowaways';
+        if (i == 1) return 'Dogfers';
+        if (i == 2) return 'INKIES';
+        if (i == 3) return 'Haunted Laundry';
+        if (i == 4) return 'Octocore';
+        if (i == 5) return 'Idle Acres';
+        if (i == 6) return 'PressINK';
+        return 'The Holding Company';
     }
 
     /// Items.

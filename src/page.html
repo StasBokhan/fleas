@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fleas</title>
-<meta name="claude:search" content="Playable browser game about a flea that lives on a patchwork quilt. The player jumps once a day to the next patch or to a patch with the same shape and collects eight pieces of clothing. Pink page with one bright quilt, short rules and a flea diary. Flea game, NFT game prototype, daily puzzle.">
-<meta name="description" content="A flea that lives on other people’s NFTs. It jumps once a day and collects 8 items.">
+<meta name="description" content="A flea that lives on real NFTs on Ink. Once a day it jumps to the next one and collects 8 items.">
+<meta property="og:title" content="Fleas"><meta property="og:description" content="An NFT that lives on other people’s NFTs. Real collections, real owners, on Ink.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%232b0716' stroke-width='5' stroke-linecap='round' fill='none'%3E%3Cpath d='M24 20c-1-7-5-11-10-13M40 20c1-7 5-11 10-13'/%3E%3Ccircle cx='32' cy='37' r='21' fill='%23ffc928'/%3E%3C/g%3E%3Ccircle cx='25' cy='35' r='4' fill='%232b0716'/%3E%3Ccircle cx='40' cy='35' r='4' fill='%232b0716'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..700&family=Handjet:wght,ELGR,ELSH@800,1,12&display=swap">
 <style>
-/* The quilt carries the colour. Around it: one pink, one cream, wine for text, yellow for action. */
-:root{--pink:#f6b0c3;--cream:#fff6e6;--ink:#4b0d26;--dark:#2b0716;--soft:#77334f;--line:#e9c9c4;--act:#ffc928}
+/* The NFTs carry the colour. Around them: one pink, one cream, wine for the stage and the text, yellow for action. */
+:root{--pink:#f6b0c3;--cream:#fff6e6;--ink:#4b0d26;--dark:#2b0716;--soft:#77334f;--act:#ffc928}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:light;background:var(--cream);color:var(--ink);font:18px/1.5 Gabarito,"Trebuchet MS",Verdana,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.15;font-weight:600}h2{font-size:30px}h3{font-size:20px}
 p{margin:0}ol,ul{list-style:none;margin:0;padding:0}img,svg{display:block}[hidden]{display:none!important}
-button,input,select{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 :focus-visible{outline:3px solid var(--dark);outline-offset:3px;border-radius:8px}
 .btn{min-height:46px;padding:8px 20px;border:0;border-radius:12px;background:var(--act);color:var(--dark);font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.btn:disabled{opacity:.5;cursor:default}
@@ -24,139 +24,112 @@ button,input,select{font:inherit;color:inherit}
 .lnk{border:0;background:none;padding:10px 0;min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer;color:var(--soft)}
 input,select{border:2px solid var(--ink);border-radius:12px;background:#fff;min-height:46px;padding:6px 14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.in{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
-.part{padding-top:72px}.part h2+*{margin-top:22px}
-.soft{color:var(--soft)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.in{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.part{padding-top:72px}.part>h2{margin-bottom:22px}.soft,small,time{color:var(--soft)}small,time{font-size:15px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.pic{display:block;position:relative;aspect-ratio:1;border-radius:14px}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.pic img:not([src]){visibility:hidden}
+.badge{position:absolute;right:-8px;bottom:-8px;width:42%;min-width:34px;max-width:52px;aspect-ratio:1;padding:5px;border-radius:50%;background:var(--cream);border:3px solid var(--dark)}.badge svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 
-<style>
 .top{background:var(--pink);padding-bottom:56px}
 header{display:flex;align-items:center;gap:10px 22px;padding-top:20px!important;padding-bottom:20px!important}
 h1{font:800 60px/.8 Handjet,Gabarito,sans-serif;font-variation-settings:'ELSH' 12,'ELGR' 1}
-header p{margin-right:auto;color:var(--soft)}
-header a{color:var(--soft);text-decoration:none;padding:10px 0}header a:hover{color:var(--ink)}
+header p{margin-right:auto;color:var(--soft)}header a{color:var(--soft);text-decoration:none;padding:10px 0}header a:hover{color:var(--ink)}
 .modes{display:flex;background:#4b0d261c;border-radius:12px;padding:4px}
 .modes button{min-height:38px;border:0;border-radius:9px;background:none;padding:4px 14px;cursor:pointer;color:var(--soft)}.modes [aria-pressed=true]{background:var(--ink);color:var(--cream);font-weight:500}
 #sound{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--soft);margin-right:-10px}
 #sound svg{width:22px}#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
-@media(max-width:860px){header{flex-wrap:wrap}h1{margin-right:auto}header p{order:9;flex:1 0 100%}}
-@media(max-width:620px){header{gap:2px 12px;padding-top:12px!important;padding-bottom:16px!important}header a{display:none}h1{font-size:48px}.modes button{padding:4px 11px;font-size:16px}}
+
+.play{display:grid;gap:20px 44px;grid-template:"stage who" auto "stage talk" 1fr/minmax(0,1fr) 300px}
+#stage{grid-area:stage;background:var(--ink);color:var(--cream);border-radius:28px;padding:44px 28px 28px}
+.who{grid-area:who}.talk{grid-area:talk;display:grid;gap:18px;align-content:start}
+.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);gap:26px;align-items:start}.trio .side{margin-top:34%}#now{position:relative}
+.nft{display:block;border:0;background:none;padding:0;width:100%;text-align:left;color:var(--cream);cursor:pointer;font-size:15px;line-height:1.3}
+.nft .pic{box-shadow:0 0 0 3px #fff6e633;transition:transform .16s}.nft .cap{display:block;margin-top:9px;color:#f6b0c3;overflow-wrap:anywhere}.nft b{font-weight:500;color:var(--cream)}
+.nft.new .pic{box-shadow:0 0 0 5px var(--act)}.nft.new .cap,.nft.new b{color:var(--act)}
+@media(hover:hover){button.nft:hover .pic{transform:translateY(-4px) rotate(-1deg);box-shadow:0 0 0 5px var(--cream)}button.nft.new:hover .pic{box-shadow:0 0 0 7px var(--act)}}
+#stage :focus-visible{outline-color:var(--cream);outline-offset:6px;border-radius:14px}
+.nft.tip .pic{animation:tip .55s ease-in-out infinite alternate}@keyframes tip{to{transform:scale(1.06)}}
+.wait button.nft{opacity:.7}.nobody{cursor:default}.nobody .pic{box-shadow:inset 0 0 0 3px #fff6e622}
+.main{position:relative;cursor:default}.main .pic{border-radius:22px;box-shadow:0 0 0 6px var(--cream)}
+#me{position:absolute;width:56%;left:-15%;top:-17%;pointer-events:none}
+.guest{position:absolute;width:46%;left:-12%;top:-14%;pointer-events:none}.guest+.guest{left:22%}
+.main .guest{width:30%;left:auto;right:-8%;top:-8%}.main .guest+.guest{right:18%}
+.load{background:#fff6e61f;animation:load 1s ease-in-out infinite alternate}@keyframes load{to{opacity:.4}}
+.what{margin-top:20px;font-size:17px;color:#f6b0c3;overflow-wrap:anywhere}.what h2{font-size:26px;color:var(--cream);margin-bottom:5px}
+#mates{margin-top:34px}#mates h3{margin-bottom:16px}#held{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 18px;align-items:start}#none{color:#f6b0c3;margin-top:14px}#none:empty{display:none}
+#live{margin-top:14px;font-size:16px;color:var(--soft)}#barBox{height:6px;border-radius:3px;background:#4b0d2626;margin-top:16px;overflow:hidden}#bar{height:100%;width:0;background:var(--ink);transition:width .2s}
+
+#nick{width:100%;font-weight:600;font-size:24px}#nick.quiet{border-color:#0000;margin-left:-2px;background:none;padding-left:0;min-height:36px;padding-block:0}#nick.quiet:not([readonly]):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#stat{color:var(--soft)}#stat:empty{display:none}
+#ward{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}#ward li{aspect-ratio:1;border-radius:14px;padding:9px;background:#4b0d2614}#ward svg{width:100%;height:100%;opacity:.28}#ward .on{background:var(--cream)}#ward .on svg{opacity:1}
+#msg{font-size:20px;line-height:1.4}.talk .links{margin-top:-8px}
+.for-chain{display:grid;gap:14px}.bar{height:8px;border-radius:4px;background:#4b0d2630;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.drop{position:fixed;top:0;z-index:9;width:64px;pointer-events:none}
+
+#ruleList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}#ruleList h3{margin-bottom:6px}#ruleList p{color:var(--soft)}#safe{margin-top:28px;max-width:66ch}
+#cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:26px 22px}#cols a{text-decoration:none;display:block;line-height:1.25}#cols .pic{margin-bottom:16px}#cols b{font-weight:500;display:block}#cols a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px 56px}.two h2{margin-bottom:24px}
+#posts{display:grid;gap:26px}#posts li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:24px;align-items:center}#posts .soft,#others .soft{display:block}#posts p{color:var(--soft);max-width:54ch}#posts a{text-decoration:none}#posts a:hover{text-decoration:underline}#more{margin-top:14px}
+.crew{display:grid;gap:16px}.crew li{display:flex;align-items:center;gap:14px;line-height:1.3}.crew svg{width:56px;flex:none}.crew b{font-weight:500}.crew span{margin-left:auto;color:var(--soft);white-space:nowrap;font-size:16px}
+#launch label{display:grid;gap:4px;color:var(--soft)}#launch input{width:100%;color:var(--ink)}.trioform{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:14px;margin:22px 0}
+footer{padding-top:80px!important;padding-bottom:48px!important}footer p{max-width:70ch}
+@media(max-width:980px){.play{grid-template:"who" auto "talk" auto "stage" auto/minmax(0,1fr)}#ward{grid-template-columns:repeat(8,1fr)}.who{display:grid}header{flex-wrap:wrap}h1{margin-right:auto}header p{order:9;flex:1 0 100%}#cols{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){header{gap:2px 12px;padding-top:12px!important;padding-bottom:14px!important}header a{display:none}h1{font-size:48px}.modes button{padding:4px 11px;font-size:16px}.play{padding:0 12px;gap:16px}.who,.talk{padding:0 8px}#ward{gap:5px;margin-top:10px}#ward li{padding:5px;border-radius:10px}
+#stage{border-radius:22px;padding:34px 18px 22px}.trio{grid-template-columns:1fr 1fr;gap:20px 18px}#now{grid-column:1/3;grid-row:1}.trio .side{margin-top:0}#held{grid-template-columns:repeat(3,minmax(0,1fr))}#me{width:52%;left:-6%;top:-13%}
+#ruleList{grid-template-columns:minmax(0,1fr)}.trioform{grid-template-columns:minmax(0,1fr)}.part{padding-top:56px}#cols{gap:24px 14px;font-size:16px}#cols b{overflow-wrap:anywhere}.talk{gap:12px}#msg{font-size:18px}}
 </style>
-<div class="top"><header class="in">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="top">
+<header class="in">
   <h1 data-t="title"></h1>
   <p data-t="lead"></p>
-  <a href="#rules" data-t="nav.rules"></a>
-  <!--net--><div class="modes"><button id="toSolo" data-t="net.solo"></button><button id="toChain" data-t="net.chain"></button></div><!--/net-->
+  <a href="#rules" data-t="how"></a>
+  <div class="modes" id="modes" hidden><button id="toSolo" data-t="net.solo"></button><button id="toChain" data-t="net.chain"></button></div>
   <button id="sound" data-a="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6"/><path class="off" d="m16 9 5 6M21 9l-5 6"/></svg></button>
 </header>
-
-<style>
-.play{display:grid;gap:16px 48px;grid-template:"board who" auto "board talk" 1fr/minmax(0,1fr) 290px}
-.board{grid-area:board}.who{grid-area:who}.talk{grid-area:talk}
-#quilt{width:100%;height:auto;max-height:max(480px,calc(100svh - 150px));user-select:none;-webkit-user-select:none;overflow:visible;font-family:inherit;touch-action:manipulation}
-#gBtn,#gDim,#gMe,#gBots,#gSpot,#gFx{pointer-events:none}
-#gDim rect{fill:#4b0d26;opacity:.24;transition:opacity .2s}#gDim .hot{opacity:0}
-.b>*{transition:transform .16s}.b.hot>*{transform:scale(1.2)}
-.go{cursor:pointer;outline:none}.go .fill{fill:#fff;fill-opacity:0}
-.go:focus-visible .fill{fill-opacity:.5}@media(hover:hover){.go:hover .fill{fill-opacity:.45}}
-.go.tip .fill{animation:tip .7s ease-in-out infinite alternate}@keyframes tip{from{fill-opacity:.5}to{fill-opacity:0}}
-.rest .go{opacity:.35}
-#gMe .arc,.other .arc{transform-box:fill-box;transform-origin:50% 100%}
-.legend{display:flex;gap:4px 24px;flex-wrap:wrap;margin-top:14px;font-size:16px;color:var(--soft)}.legend span{display:flex;align-items:center;gap:9px}
-.legend i{width:22px;height:22px;border:5px solid var(--act);border-radius:7px;background:var(--ink);outline:2px solid var(--dark)}.legend span+span i{border:3px solid var(--cream)}
-#portrait{width:200px;aspect-ratio:1;border-radius:18px;margin-bottom:14px}
-#nick{width:100%;max-width:200px;font-weight:600;font-size:22px}
-#nick.quiet{border-color:#0000;margin-left:-2px;background:none;padding-left:0;min-height:36px;padding-block:0}#nick.quiet:not([readonly]):hover{text-decoration:underline;text-underline-offset:5px}
-.stat{color:var(--soft)}.stat span+span:not(:empty)::before{content:", "}
-.talk{display:grid;gap:18px;align-content:start}#msg{font-size:20px;line-height:1.4}
-.row.links{gap:0 22px;margin-top:-8px}
-@media(max-width:860px){.play{grid-template:"who" auto "board" auto "talk" auto/minmax(0,1fr);gap:14px}.who{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center}#portrait{width:76px;border-radius:14px;margin:0}#quilt{max-height:none}}
-@media(max-width:480px){.play{padding:0 12px}.who,.talk,.legend{padding:0 8px}}
-</style>
-<section class="play in" id="game">
+<section class="play in">
   <div class="who">
-    <img id="portrait" alt="" hidden>
-    <div>
-      <label class="sr" for="nick" data-t="name"></label>
-      <input id="nick" maxlength="14" autocomplete="off" spellcheck="false">
-      <p class="stat"><span id="day"></span><span id="count"></span></p>
-    </div>
+    <div><label class="sr" for="nick" data-t="name"></label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"><p id="stat"></p></div>
+    <ul id="ward" data-a="wardrobe"></ul>
   </div>
-  <div class="board">
-    <svg id="quilt" role="group" data-a="quiltLabel" aria-label="Quilt" fill="none" stroke-linecap="round"><g id="gBase"></g><g id="gPatch"></g><g id="gBtn"></g><g id="gDim"></g><g id="gGo"></g><g id="gBots"></g><g id="gMe"></g><g id="gSpot"></g><g id="gFx"></g></svg>
-    <p class="legend"><span><i></i><span data-t="legend.0"></span></span><span><i></i><span data-t="legend.1"></span></span></p>
+  <div id="stage">
+    <div class="trio"><div id="prev"></div><div id="now"></div><div id="next"></div></div>
+    <div id="mates" hidden><h3 data-t="mates"></h3><div id="held"></div><p id="none"></p></div>
   </div>
   <div class="talk">
     <p id="msg" aria-live="polite"></p>
-    <div class="row for-solo"><button class="btn" id="hint" data-t="hint"></button><button class="btn alt" id="wait" data-t="wait"></button><button class="btn" id="copy" data-t="copy" hidden></button></div>
-    <div class="row links for-solo"><button class="lnk" id="again" data-t="again"></button><button class="lnk" id="newQuilt" data-t="other"></button></div>
-    <!--net--><div id="chainBox" class="for-chain" hidden></div><!--/net-->
+    <div class="row for-solo"><button class="btn" id="hint" data-t="hint"></button><button class="btn" id="copy" data-t="copy" hidden></button><button class="lnk" id="again" data-t="again"></button></div>
+    <div id="chainBox" class="for-chain" hidden></div>
+    <div><div id="barBox"><div id="bar"></div></div><p id="live"></p></div>
   </div>
-</section></div>
-
-<style>
-#ruleList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
-#ruleList svg{width:100%;max-width:250px;margin-bottom:14px}#ruleList h3{margin-bottom:6px}#ruleList p{color:var(--soft)}
-#ruleChain{margin-top:30px;max-width:64ch}
-@media(max-width:760px){#ruleList{grid-template-columns:1fr;gap:22px}#ruleList li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 18px}#ruleList svg{grid-row:1/3;margin:0}#ruleList p{grid-column:2}}
-</style>
-<main>
-<section class="part in" id="rules">
-  <h2 data-t="rules.title"></h2>
-  <ol id="ruleList"></ol>
-  <p id="ruleChain"></p>
 </section>
-
-<style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:56px 48px}
-#posts{display:grid;gap:22px}#posts li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:center}
-#posts .dot{width:76px;border-radius:14px}#posts p{color:var(--soft);max-width:52ch}#posts time{font-size:15px;color:var(--soft)}
-#more{margin-top:12px}
-#others{display:grid;gap:12px}#others li{display:flex;align-items:center;gap:12px}#others svg{width:58px;overflow:visible}#others b{font-weight:500}#others span{margin-left:auto;color:var(--soft)}#others .me b{font-weight:700}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div class="part in two">
-  <section id="diary"><h2 data-t="diary.title"></h2><ol id="posts"></ol><button class="lnk" id="more" hidden></button></section>
-  <section><h2 data-t="others.title"></h2><ol id="others"></ol></section>
 </div>
-<!--net-->
-<style>
-#chainBox{display:grid;gap:14px}#chainBox .bar{height:8px;border-radius:4px;background:#4b0d2630;overflow:hidden}#chainBox .bar i{display:block;height:100%;background:var(--ink)}
-#net .lead{max-width:60ch;margin-top:10px}
-#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:30px}
-#steps li,#tools>div{display:grid;gap:12px;align-content:start;justify-items:start}#steps p{color:var(--soft)}
-#steps label{display:grid;gap:4px;width:100%;color:var(--soft)}#steps label input{width:100%;color:var(--ink)}#steps .ok{color:var(--ink)}
-.pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
-details{width:100%}summary{cursor:pointer;color:var(--soft);padding:8px 0}details[open]>:not(summary){margin-top:8px}
-#tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:30px}
-code{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.ask{display:flex;gap:10px;width:100%;flex-wrap:wrap}.ask input{flex:1 1 200px}
-#found{display:flex;flex-wrap:wrap;gap:10px}#found img{width:92px;border-radius:12px}
-#netMsg{margin-top:20px;min-height:27px;font-weight:500}
-@media(max-width:860px){#steps,#tools{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="part in" id="net">
-  <h2 data-t="net.title"></h2><p class="lead soft" data-t="net.lead"></p>
-  <ol id="steps">
-    <li><h3 data-t="net.s1"></h3><p data-t="net.s1t"></p><p class="ok" id="s1ok" hidden></p><button class="btn" id="connect" data-t="net.connect"></button><div class="row" id="choice"></div></li>
-    <li><h3 data-t="net.s2"></h3><p data-t="net.s2t"></p><p class="ok" id="s2ok" hidden></p><a class="btn alt" href="https://faucet.inkfnd.com/" target="_blank" rel="noopener" data-t="net.faucet"></a><div class="row links"><button class="lnk" id="copyAddr" data-t="net.copyAddr" hidden></button><button class="lnk" id="recheck" data-t="net.recheck" hidden></button></div></li>
-    <li><h3 data-t="net.s3"></h3><p data-t="net.s3t"></p><button class="btn" id="launch" data-t="net.s3btn"></button>
-      <details id="more3"><summary data-t="net.s3more"></summary><div class="pair"><label><span data-t="net.s3name"></span><input id="gName" maxlength="24" value="Fleas"></label><label><span data-t="net.s3tick"></span><input id="gTick" maxlength="8" value="FLEA"></label></div><label><span data-t="net.s3wait"></span><input id="gWait" type="number" inputmode="numeric" min="5" max="86400" value="30"></label></details></li>
-  </ol>
-  <p id="netMsg" aria-live="polite"></p>
-  <details id="opener"><summary data-t="net.orOpen"></summary><div class="ask" style="max-width:560px"><label class="sr" for="openAddr" data-t="net.game"></label><input id="openAddr" placeholder="0x…" autocomplete="off" spellcheck="false"><button class="btn alt" id="open" data-t="net.open"></button></div></details>
-  <div id="tools" hidden>
-    <div><h3 data-t="net.game"></h3><code id="gAddr"></code><p id="gStat" class="soft"></p><button class="btn" id="share" data-t="net.link"></button><div class="row links"><a class="lnk" id="scan" target="_blank" rel="noopener" data-t="net.scan"></a><button class="lnk" id="leave" data-t="net.leave"></button></div></div>
-    <div><h3 data-t="net.check"></h3><label class="sr" for="who" data-t="net.checkAddr"></label><div class="ask"><input id="who" placeholder="0x…" autocomplete="off" spellcheck="false"><button class="btn alt" id="check" data-t="net.checkBtn"></button></div><p id="foundMsg" aria-live="polite"></p><div id="found"></div><button class="lnk" id="door" hidden></button></div>
-  </div>
+
+<main>
+<section class="part in" id="launch" hidden>
+  <h2 data-t="net.launch.title"></h2><p class="soft" style="max-width:66ch" data-t="net.launch.text"></p>
+  <div class="trioform"><label><span data-t="net.launch.name"></span><input id="gName" maxlength="24" value="Fleas"></label><label><span data-t="net.launch.tick"></span><input id="gTick" maxlength="8" value="FLEA"></label><label><span data-t="net.launch.wait"></span><input id="gWait" type="number" inputmode="decimal" min="0.01" max="168" step="any" value="20"></label></div>
+  <div class="row"><button class="btn" id="goBtn"></button><div class="row" id="goPick"></div></div><p id="goMsg" aria-live="polite" style="margin-top:14px"></p>
 </section>
-<!--/net-->
+<section class="part in" id="rules">
+  <h2 data-t="rules.title"></h2><ol id="ruleList"></ol><p id="safe" data-t="rules.safe"></p>
+</section>
+<section class="part in"><h2 data-t="cols"></h2><ul id="cols"></ul></section>
+<div class="part in two">
+  <section><h2 data-t="diary.title"></h2><ol id="posts"></ol><button class="lnk" id="more" hidden></button></section>
+  <div style="display:grid;gap:56px;align-content:start">
+    <section id="home" hidden><h2 data-t="net.mine.title"></h2><p id="homeMsg"></p><ul id="homeList" class="crew" style="margin-top:14px"></ul><button class="lnk" id="door"></button></section>
+    <section id="all" hidden><h2 data-t="others.title"></h2><ol id="others" class="crew"></ol></section>
+  </div>
+</div>
 </main>
-<footer class="part in soft" style="padding-bottom:48px"><p data-t="foot"></p></footer>
+<footer class="in soft"><p data-t="foot"></p>
+  <div id="gameInfo" hidden style="margin-top:14px"><p id="gStat"></p><div class="row"><button class="lnk" id="share" data-t="net.link"></button><a class="lnk" id="scan" target="_blank" rel="noopener" data-t="net.scan"></a></div></div>
+</footer>
 <script>
 {
 /*CODE*/

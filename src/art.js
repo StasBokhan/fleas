@@ -1,23 +1,23 @@
-// The drawings: eight fabrics, eight items and the flea itself.
+// The drawings: eight items, the fabrics they are made of and the flea itself. en: the collection that gives the item, the item.
 // One source for both the site and the contract: tools/build.js copies these strings into contracts/FleaArt.sol.
 const D = '#2b0716'; // outline
 
 const FABRICS = [
-  { id: 'stripes', item: 'shirt', en: ['Stripes', 'Sailor shirt'],
+  { id: 'stripes', item: 'shirt', en: ['Stowaways', 'Sailor shirt'],
     tile: `<pattern id="f0" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="#fff6e6" d="M0 0h24v24H0z"/><path fill="#26407f" d="M0 0h24v11H0z"/></pattern>` },
-  { id: 'tartan', item: 'scarf', en: ['Tartan', 'Scarf'],
+  { id: 'tartan', item: 'scarf', en: ['Dogfers', 'Scarf'],
     tile: `<pattern id="f1" width="40" height="40" patternUnits="userSpaceOnUse"><path fill="#e0262f" d="M0 0h40v40H0z"/><path fill="#2b0716" opacity=".42" d="M0 6h40v13H0zM6 0h13v40H6z"/><path fill="#ffe3a0" d="M0 29h40v3H0zM29 0h3v40h-3z"/></pattern>` },
-  { id: 'dots', item: 'balloon', en: ['Dots', 'Balloon'],
+  { id: 'dots', item: 'balloon', en: ['INKIES', 'Balloon'],
     tile: `<pattern id="f2" width="30" height="30" patternUnits="userSpaceOnUse"><path fill="#ffc928" d="M0 0h30v30H0z"/><circle cx="8" cy="8" r="5.5" fill="#d3204a"/><circle cx="23" cy="23" r="5.5" fill="#d3204a"/></pattern>` },
-  { id: 'stars', item: 'cape', en: ['Stars', 'Cape'],
+  { id: 'stars', item: 'cape', en: ['Haunted Laundry', 'Cape'],
     tile: `<pattern id="f3" width="40" height="40" patternUnits="userSpaceOnUse"><path fill="#3a2b86" d="M0 0h40v40H0z"/><path fill="#ffd95a" d="m11 2 2.6 6 6.4.6-4.8 4.3 1.4 6.4L11 16l-5.6 3.3 1.4-6.400L2 8.6 8.4 8zM31 23l2 4.5 4.9.5-3.7 3.3 1 4.9-4.2-2.6-4.2 2.6 1-4.9-3.7-3.3 4.9-.5z"/></pattern>` },
-  { id: 'waves', item: 'boots', en: ['Waves', 'Boots'],
+  { id: 'waves', item: 'boots', en: ['Octocore', 'Boots'],
     tile: `<pattern id="f4" width="32" height="18" patternUnits="userSpaceOnUse"><path fill="#12a0a8" d="M0 0h32v18H0z"/><path fill="none" stroke="#d6fbf6" stroke-width="4" d="M-1 12c6 0 6-7 9-7s3 7 9 7 6-7 9-7 3 7 9 7"/></pattern>` },
-  { id: 'daisies', item: 'hat', en: ['Daisies', 'Hat'],
+  { id: 'daisies', item: 'hat', en: ['Idle Acres', 'Hat'],
     tile: `<pattern id="f5" width="44" height="44" patternUnits="userSpaceOnUse"><path fill="#3f9d4b" d="M0 0h44v44H0z"/><path stroke="#fff" stroke-width="6" stroke-linecap="round" d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17M33 27v14M26 34h14M28 29l10 10M38 29 28 39"/><circle cx="12" cy="12" r="4" fill="#ffc21a"/><circle cx="33" cy="34" r="4" fill="#ffc21a"/></pattern>` },
-  { id: 'checks', item: 'glasses', en: ['Checks', 'Glasses'],
+  { id: 'checks', item: 'glasses', en: ['PressINK', 'Glasses'],
     tile: `<pattern id="f6" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="#fff1dc" d="M0 0h32v32H0z"/><path fill="#7a2348" d="M0 0h16v16H0zM16 16h16v16H16z"/></pattern>` },
-  { id: 'leopard', item: 'suitcase', en: ['Leopard', 'Suitcase'],
+  { id: 'leopard', item: 'suitcase', en: ['The Holding Company', 'Suitcase'],
     tile: `<pattern id="f7" width="46" height="46" patternUnits="userSpaceOnUse"><path fill="#f59331" d="M0 0h46v46H0z"/><g fill="#b4541a" stroke="#3b1408" stroke-width="4" stroke-dasharray="11 5"><circle cx="11" cy="12" r="6"/><circle cx="35" cy="9" r="5"/><circle cx="24" cy="29" r="6.5"/><circle cx="42" cy="34" r="5"/><circle cx="7" cy="38" r="5"/></g></pattern>` },
 ];
 

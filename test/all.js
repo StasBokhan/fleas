@@ -4,40 +4,46 @@ let bad = 0, n = 0;
 const ok = (name, cond, got) => { n++; if (!cond) bad++; console.log(cond ? 'ok   ' : 'FAIL ', name, cond ? '' : JSON.stringify(got, (_, v) => typeof v === 'bigint' ? '' + v : v)); };
 const note = (...a) => console.log('      ', ...a);
 
+// A made-up world for the rules: eight collections, some numbers burned, wallets with several NFTs
+function madeUp(seed, wallets = 60, top = 90) {
+  const R = rand(seed), w = { own: Array.from({ length: 8 }, () => []), wallets: ['0x0'], held: new Map() };
+  for (let i = 1; i <= wallets; i++) w.wallets.push('0x' + i);
+  for (let c = 0; c < 8; c++) for (let n = 1; n <= top; n++) w.own[c][n] = R() < .1 ? 0 : 1 + (R() * wallets | 0);
+  hold(w); return w;
+}
+const hold = w => { w.held = new Map(); w.own.forEach((l, c) => l.forEach((o, n) => { if (o) w.held.set(o, [...(w.held.get(o) || []), X.keyOf(c, n)]); })); };
+const all = m => [m.prev, m.next, ...m.mates].filter(k => k >= 0);
+function rand(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
 // ================================================================ the rules on the site
 function rules() {
-  // Best route: a second, slower solver that plays with the real game functions
-  const slow = no => {
-    const { own: first, starts } = X.makeQuilt(no), own = first.slice(), copy = f => ({ ...f, used: [...f.used], trail: [] }), id = f => [f.cell, f.wears, [...f.used].sort().join('')].join('|');
-    let f = X.newFlea('', 0); X.arrive(f, starts[0], own[starts[0]], 1, 'born'); let all = new Map([[id(f), copy(f)]]);
-    for (let day = 1; day < 40; day++) {
-      for (const g of [...all.values()]) for (const t of X.moves(own, g.cell)) { const h = copy(g); X.arrive(h, t, own[t], day, 'jump'); if (h.wears === X.ALL) return day; all.set(id(h), h); }
-      const now = [...all.values()];
-      for (const [cell, w] of X.salesOn(no, day, own)) { own[cell] = w; for (const g of now) if (g.cell === cell) X.arrive(g, cell, w, day, 'ride'); }
-      if (now.some(g => g.wears === X.ALL)) return day;
-      for (const g of now) all.set(id(g), copy(g));
+  // The hint: a second, slower search that opens every state must find the same distance
+  let diff = 0, tries = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const w = madeUp(seed), R = rand(seed + 99), f = X.newFlea('', 0); let key; do key = X.keyOf(R() * 8 | 0, 1 + (R() * 90 | 0)); while (!X.ownerAt(w, key));
+    X.arrive(f, key, w.wallets[X.ownerAt(w, key)], 'born');
+    for (let step = 0; step < 14 && f.wears !== X.ALL; step++) {
+      const near = X.nearest(w, f), slow = (() => { let ring = new Set([f.at]); const seen = new Set(ring); for (let d = 1; d < 60; d++) { const wider = new Set(); for (const k of ring) for (const t of all(X.moves(w, k))) { if (X.gives(f, t, w.wallets[X.ownerAt(w, t)])) return d; if (!seen.has(t)) { seen.add(t); wider.add(t); } } ring = wider; if (!ring.size) return 0; } })();
+      tries++; if ((near ? near.jumps : 0) !== slow) diff++;
+      if (!near) break;
+      if (!all(X.moves(w, f.at)).includes(near.go)) diff++;
+      X.arrive(f, near.go, w.wallets[X.ownerAt(w, near.go)], 'jump');
     }
-  };
-  const list = [1, 149, 269], diff = list.filter(no => slow(no) !== X.best(no, X.makeQuilt(no).starts[0]));
-  ok('best route: two different solvers agree on ' + list.length + ' quilts', !diff.length, diff);
-  // Nobody can beat the best route, and a careful player always finishes
-  let early = 0, stuck = 0; const days = [];
-  for (let no = 1; no <= 300; no++) {
-    const { own, starts } = X.makeQuilt(no), f = X.newFlea('', 0); X.arrive(f, starts[0], own[starts[0]], 1, 'born');
-    for (let day = 1; day < 80 && !f.done; day++) {
-      const near = X.nearest(own, f); if (near) X.arrive(f, near[0], own[near[0]], day, 'jump');
-      if (!f.done) for (const [cell, w] of X.salesOn(no, day, own)) { own[cell] = w; if (f.cell === cell && !f.done) X.arrive(f, cell, w, day, 'ride'); }
-    }
-    if (!f.done) stuck++; else { days.push(f.done); if (f.done < X.best(no, starts[0])) early++; }
   }
-  days.sort((a, b) => a - b);
-  ok('300 quilts: every one can be finished, nobody beats the best route', !early && !stuck, { early, stuck });
-  note('a careful player needs', days[0], 'to', days.at(-1), 'days, usually', days[150]);
+  ok(`the hint is always the shortest way, ${tries} places`, diff === 0, diff);
+  let stuck = 0; const jumps = [];
+  for (let seed = 1; seed <= 200; seed++) {
+    const w = madeUp(1000 + seed), f = X.newFlea('', 0); let key = X.keyOf(seed % 8, 1); while (!X.ownerAt(w, key)) key++;
+    X.arrive(f, key, w.wallets[X.ownerAt(w, key)], 'born');
+    while (f.wears !== X.ALL && f.jumps < 200) { const n = X.nearest(w, f); if (!n) break; X.arrive(f, n.go, w.wallets[X.ownerAt(w, n.go)], 'jump'); }
+    f.wears === X.ALL ? jumps.push(f.jumps) : stuck++;
+  }
+  jumps.sort((a, b) => a - b); ok('200 worlds: following the hint always completes the wardrobe', !stuck, stuck); note('jumps for all eight:', jumps[0], 'to', jumps.at(-1), 'usually', jumps[100]);
 }
 
 // ================================================================ the contracts
 async function contracts() {
-  const { ethers, p, users, make, at, skip, why } = await start();
+  const { ethers, p, users, C, make, at, skip, why } = await start();
   const [me, friend, nina, max, rita, gus] = users, a = u => u.address, DAY = 20 * 3600;
 
   // ---------- three collections with owners set by hand
@@ -130,7 +136,7 @@ async function contracts() {
   ok('names: empty, long and dangerous ones are not', (await Promise.all(['0x' + '0'.repeat(64), 'fifteen-letters', 'a"b', 'a<b', 'a>b', 'a&b', 'a\\b', 'a\nb', '0x' + '4100'.padEnd(62, '0') + '41'].map(async s => await name(s) === 'BadNick'))).every(Boolean));
 
   // ---------- the picture: the contract and the site draw the same thing
-  const rnd = X.rand(5); let same = 0; const total = 60;
+  const rnd = rand(5); let same = 0; const total = 60;
   for (let i = 0; i < total; i++) {
     const look = { id: i + 1, nick: ['Pogo', 'Biscuit', 'Dot 7'][i % 3], dna: i < 8 ? i * 4 + 31 : rnd() * 2 ** 32 >>> 0, wears: i < 9 ? (1 << i) - 1 : rnd() * 256 | 0, col: rnd() * 8 | 0 };
     if (await art.image({ ...look, nick: nick(look.nick), num: 1, jumps: 2, rides: 3 }) === A.picture(look)) same++;
@@ -140,50 +146,50 @@ async function contracts() {
   ok('NFT metadata is readable', meta.name === 'Pogo #1' && meta.image.startsWith('data:image/svg+xml;base64,') && meta.attributes.find(x => x.trait_type === 'Rides').value === 2 && meta.attributes.filter(x => x.trait_type === 'Wears').length === 3, meta.attributes);
 
   // ---------- launch with one signature
-  const L = await make('TestLaunch', friend, 'Fleas', 'FLEA', 30), rec = await L.deploymentTransaction().wait(), game = at('Fleas', await L.game(), friend);
-  ok('launch: whoever signed it owns the game', await game.owner() === a(friend) && (await game.allCollections()).length === 8);
+  const real = []; for (let i = 0; i < 8; i++) real.push(await make('Cloth', me));
+  const L = await make('Launch', friend, 'Fleas', 'FLEA', DAY, real.map(x => x.target)), rec = await L.deploymentTransaction().wait(), game = at('Fleas', await L.game(), friend);
+  ok('launch: whoever signed it owns the game', await game.owner() === a(friend) && (await game.allCollections()).join() === real.map(x => x.target).join());
   note('gas for the launch', Number(rec.gasUsed));
-  const hosts = await game.quilt(1, 9), T = at('TestPatch', (await game.allCollections())[0], me), res = new Set(); for (let i = 0; i < 10; i++) res.add(await T.resident(i));
-  ok('an 8 by 9 quilt, every patch has a resident', hosts.length === 72 && hosts.every(h => res.has(h)));
-  await skip(45 * 60); const later = await game.quilt(1, 9), moved = hosts.filter((h, i) => h !== later[i]).length;
-  ok('owners change by themselves', moved > 40, moved);
-  await (await T.buy(3)).wait(); ok('a patch can be bought', (await game.quilt(1, 9))[2] === a(me));
-  const inf = await game.info(a(me)); ok('summary for the site', inf.wait === 30n && inf.maxSold === 300n && inf.total === 0n && inf.collections === 8n);
+  const inf = await game.info(a(me)); ok('summary for the site', inf.wait === BigInt(DAY) && inf.price === 0n && inf.maxSold === 500n && inf.maxGifted === 500n && inf.total === 0n && inf.collections === 8n);
+  await (await game.connect(gus).setClosed(true)).wait(); ok('closed wallets in one request', (await game.doors([a(me), a(gus), a(max)])).join() === 'false,true,false');
+  // many owners at once, without a contract on the network
+  await (await real[2].set(3, a(nina))).wait(); await (await real[2].set(5, a(rita))).wait();
+  const raw = await p.call({ data: C.Owners.code + ethers.AbiCoder.defaultAbiCoder().encode(['address', 'uint256', 'uint256'], [real[2].target, 1, 1001]).slice(2) }), list = raw.slice(4).match(/.{40}/g);
+  ok('reading a thousand owners in one request', list.length === 1000 && '0x' + list[2] === a(nina).toLowerCase() && '0x' + list[4] === a(rita).toLowerCase() && list.filter(x => !/^0+$/.test(x)).length === 2, list.length);
 
   await compare(); await random();
 
   // ---------- the site and the contract follow the same rules
   async function compare() {
-    let diff = 0, steps = 0;
-    const own2 = []; for (let i = 0; i < 8; i++) own2.push(await make('Cloth', me));
+    let diff = 0, steps = 0; const W = madeUp(77, 14, 16), R = rand(11), own2 = []; for (let i = 0; i < 8; i++) own2.push(await make('Cloth', me));
+    const who = i => ethers.getAddress('0x' + i.toString(16).padStart(40, '1')); W.wallets = W.wallets.map((_, i) => i ? who(i) : ethers.ZeroAddress);
     const D = await make('Fleas', me, 'D', 'D', a(me), art.target, own2.map(x => x.target), { wait: 0, price: 0, maxSold: 1000, maxGifted: 0 });
-    const who = i => ethers.getAddress('0x' + (i + 1).toString(16).padStart(40, '1')), R = X.rand(11);
-    for (let game = 0; game < 3; game++) {
-      const quilt = X.makeQuilt(100 + game), own = quilt.own.slice(); for (let i = 0; i < 72; i++) await own2[X.rowOf(i)].set(X.numOf(i), who(own[i]));
-      const first = quilt.starts[0], f = X.newFlea('x', 1); X.arrive(f, first, own[first], 1, 'born');
-      await (await D.hatch(nick('x'), X.rowOf(first), X.numOf(first))).wait(); const id = game + 1;
-      for (let day = 1; day <= 45; day++) {
-        const can = new Set(X.moves(own, f.cell));
-        for (let k = 0; k < 4; k++) { const t = R() * 72 | 0, w = await why(() => D.jump.staticCall(id, X.rowOf(t), X.numOf(t))); if ((w === 'ok') !== can.has(t)) diff++; steps++; }
-        const near = X.nearest(own, f), list = [...can], t = near && R() < .8 ? near[0] : list[R() * list.length | 0];
-        X.arrive(f, t, own[t], day, 'jump'); await (await D.jump(id, X.rowOf(t), X.numOf(t))).wait();
-        // two patches change owners at night, sometimes the one under the flea
-        for (const [cell, w] of [...X.salesOn(100 + game, day, own), ...(day % 9 === 0 ? [[f.cell, (own[f.cell] + 3) % 10]] : [])]) {
-          if (cell === f.cell && f.trail.at(-1).kind === 'ride' && f.trail.at(-1).day === day) continue;
-          own[cell] = w; await own2[X.rowOf(cell)].set(X.numOf(cell), who(w)); if (cell === f.cell) X.arrive(f, cell, w, day, 'ride');
-        }
+    for (let c = 0; c < 8; c++) for (let k = 1; k <= 16; k++) if (W.own[c][k]) await own2[c].set(k, who(W.own[c][k]));
+    for (let game = 1; game <= 3; game++) {
+      let key; do key = X.keyOf(R() * 8 | 0, 1 + (R() * 16 | 0)); while (!X.ownerAt(W, key));
+      const f = X.newFlea('x', 1), at2 = k => W.wallets[X.ownerAt(W, k)]; X.arrive(f, key, at2(key), 'born'); await (await D.hatch(nick('x'), X.colOf(key), X.numOf(key))).wait();
+      for (let day = 1; day <= 40; day++) {
+        // NFTs are sold and burned at night, sometimes the one under the flea
+        for (let k = 0; k < 2; k++) { const c = R() * 8 | 0, n = 1 + (R() * 16 | 0), key2 = X.keyOf(c, n), to = key2 !== f.at && R() < .15 ? 0 : 1 + (R() * 14 | 0); W.own[c][n] = to; await (await own2[c].set(n, to ? who(to) : ethers.ZeroAddress)).wait(); }
+        if (day % 7 === 0) { const c = X.colOf(f.at), n = X.numOf(f.at), to = 1 + (R() * 14 | 0); W.own[c][n] = to; await (await own2[c].set(n, who(to))).wait(); }
+        hold(W);
+        const can = all(X.moves(W, f.at)), set = new Set(can);
+        for (let k = 0; k < 6; k++) { const t = k < 2 && can.length ? can[R() * can.length | 0] : X.keyOf(R() * 8 | 0, 1 + (R() * 16 | 0)), w = await why(() => D.jump.staticCall(game, X.colOf(t), X.numOf(t))); if ((w === 'ok') !== set.has(t)) diff++; steps++; }
+        if (!can.length) continue;
+        if (at2(f.at) !== f.trail.at(-1).wallet) X.arrive(f, f.at, at2(f.at), 'ride');
+        const near = X.nearest(W, f), t = near && R() < .8 ? near.go : can[R() * can.length | 0];
+        X.arrive(f, t, at2(t), 'jump'); await (await D.jump(game, X.colOf(t), X.numOf(t))).wait();
       }
-      const last = X.moves(own, f.cell)[0]; X.arrive(f, last, own[last], 46, 'jump'); await (await D.jump(id, X.rowOf(last), X.numOf(last))).wait();
-      const k = (await D.cards(id, 1))[0], tr = await D.trailOf(id); steps += tr.length;
+      const k = (await D.cards(game, 1))[0], tr = await D.trailOf(game); steps += tr.length;
       if (Number(k.wears) !== f.wears || Number(k.jumps) !== f.jumps || Number(k.rides) !== f.rides || tr.length !== f.trail.length) diff++;
-      f.trail.forEach((s, i) => { const z = tr[i], kind = { born: 4, jump: 0, ride: 2 }[s.kind] + (s.item ? 1 : 0); if (Number(z.col) !== X.rowOf(s.cell) || Number(z.num) !== X.numOf(s.cell) || Number(z.kind) !== kind || z.host !== who(s.wallet)) diff++; });
+      f.trail.forEach((s, i) => { const z = tr[i], kind = { born: 4, jump: 0, ride: 2 }[s.kind] + (s.item ? 1 : 0); if (!z || X.keyOf(Number(z.col), Number(z.num)) !== s.key || Number(z.kind) !== kind || z.host !== s.wallet) diff++; });
     }
     ok(`the site and the contract agree on the rules, ${steps} comparisons`, diff === 0, diff);
   }
 
   // ---------- random play: five players do anything at all, every answer is checked against a separate model
   async function random() {
-    const R = X.rand(2027), pick = list => list[R() * list.length | 0], COL = 4, NUM = 14, WAIT = 1000, crowd = users.slice(1, 6), dead = '0x000000000000000000000000000000000000dEaD';
+    const R = rand(2027), pick = list => list[R() * list.length | 0], COL = 4, NUM = 14, WAIT = 1000, crowd = users.slice(1, 6), dead = '0x000000000000000000000000000000000000dEaD';
     const cs = []; for (let i = 0; i < COL; i++) cs.push(await make('Cloth', me));
     const G = await make('Fleas', me, 'R', 'R', a(me), art.target, cs.map(x => x.target), { wait: WAIT, price: 7n, maxSold: 9, maxGifted: 3 });
     const M = { own: {}, shut: new Set(), visited: new Set(), took: new Set(), fleas: [], sold: 0, gifted: 0 }, at2 = (c, k) => c + '/' + k;

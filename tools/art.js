@@ -39,7 +39,7 @@ contract FleaArt is IFleaArt {
     function tokenURI(Look calldata f) external pure returns (string memory) {
         bytes memory json = abi.encodePacked(
             '{"name":"', _nick(f.nick), ' #', f.id.toString(),
-            '","description":"A flea that lives on other people\\'s NFTs. Once a day it jumps to the next number or to another NFT in the same wallet, and every new collection dresses it in something new.","attributes":[',
+            '","description":"A flea that lives on other people\\'s NFTs. Once a day it jumps to the next number or to another NFT in the same wallet, and every collection dresses it in something of its own.","attributes":[',
             _traits(f), '],"image":"data:image/svg+xml;base64,', Base64.encode(bytes(image(f))), '"}'
         );
         return string.concat("data:application/json;base64,", Base64.encode(json));
@@ -105,7 +105,7 @@ contract FleaArt is IFleaArt {
         for (uint256 i; i < 64; ++i) n += (f.wears >> i) & 1;
         return string.concat(
             _number("Items", n), ",", _number("Jumps", f.jumps), ",", _number("Rides", f.rides), ',{"trait_type":"Lives on","value":"',
-            _fabric(f.col % ITEMS), '"},', _number("Patch number", f.num), _worn(f.wears)
+            _fabric(f.col % ITEMS), '"},', _number("Token", f.num), _worn(f.wears)
         );
     }
 
@@ -125,7 +125,7 @@ contract FleaArt is IFleaArt {
         s = string(out);
     }
 
-${pick('_fabric', A.FABRICS.map(f => f.en[0]), 'Fabrics.')}
+${pick('_fabric', A.FABRICS.map(f => f.en[0]), 'Collections.')}
 ${pick('_wear', A.FABRICS.map(f => f.en[1]), 'Items.')}
     function _skin(uint256 i) private pure returns (Skin memory) {
 ${A.SKINS.slice(0, -1).map((s, i) => `        if (i == ${i}) return Skin(${s.map(q).join(', ')});`).join('\n')}

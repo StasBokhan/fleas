@@ -1,4 +1,4 @@
-// The screen: quilt, flea, diary, circus. Rules come from rules.js, drawings from art.js, words from text.js.
+// The screen: one real NFT with a flea on it, the NFTs it can jump to, the wardrobe and the diary.
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6,40 +6,30 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem('fleas.' + k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('fleas.' + k, JSON.stringify(v)); } catch { /* the game works without storage too */ } },
 };
-let sound = store.get('sound') !== false, withNet = false, onWords = () => {}, game = null; // game is solo or chain, both have the same shape
+let sound = store.get('sound') !== false, onWords = () => {}, game = null; // game is solo or chain, both have the same shape
 
-// ---------------------------------------------------------------- words
+// ---------------------------------------------------------------- words and links
 const short = a => a.slice(0, 6) + '…' + a.slice(-4);
-const isMine = key => typeof key === 'string' && !!game && key === game.wallet;
-const whoIs = key => isMine(key) ? T.you : typeof key === 'number' ? OWNERS[key] : short(key);
-const patchOf = key => isMine(key) ? T.mine : T.of(whoIs(key));
-const usedBy = key => isMine(key) ? T.usedMine : T.used(whoIs(key));
-const patchName = c => T.patch(T.fabric[rowOf(c)], numOf(c));
+const who = a => game.wallet && a === game.wallet ? T.yours : short(a);
+const place = key => `${COLLECTIONS[colOf(key)].name} #${numOf(key)}`;
+const walletAt = key => world.wallets[ownerAt(world, key)];
 const fill = (s, map) => s.replace(/\{(\w+)\}/g, (_, k) => map[k]);
 const big = s => s[0].toUpperCase() + s.slice(1);
+const link = (path, text) => `<a href="${INK.scan}/${path}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const nftLink = (key, text) => link(`token/${COLLECTIONS[colOf(key)].at}/instance/${numOf(key)}`, text);
 
-// ---------------------------------------------------------------- shapes: every owner has one
-const wavy = (n, r, d) => Array.from({ length: 60 }, (_, i) => { const a = i / 60 * 2 * Math.PI, q = r + d * Math.cos(n * a); return `${(q * Math.sin(a)).toFixed(1)} ${(-q * Math.cos(a)).toFixed(1)}`; }).join('L');
-const SHAPES = [
-  'M0-17a17 17 0 1 0 .1 0z', 'M-11-16h22q5 0 5 5v22q0 5-5 5h-22q-5 0-5-5v-22q0-5 5-5z', `M${wavy(6, 16, 4.5)}z`, 'M0-21 21 0 0 21-21 0z',
-  'M0 19C-26 2-20-17-10-17-4-17 0-13 0-10 0-13 4-17 10-17 20-17 26 2 0 19z', `M${Array.from({ length: 10 }, (_, i) => { const a = i / 5 * Math.PI, q = i % 2 ? 10 : 22; return `${(q * Math.sin(a)).toFixed(1)} ${(-q * Math.cos(a)).toFixed(1)}`; }).join('L')}z`,
-  'M0-18a18 18 0 1 0 .1 0zM0-8a8 8 0 1 1-.1 0z', 'M6-18a18 18 0 1 0 12 25A17 17 0 0 1 6-18z', 'M0-19 20 16H-20z', 'M-6-19H6V-6H19V6H6V19H-6V6H-19V-6H-6z',
-];
-const TINTS = ['#ffc21a', '#2f7de0', '#ff7fb6', '#ff7a1a', '#e0223f', '#4a45c4', '#18b7b2', '#4cae3d', '#a35be0', '#3b2a33'];
-const disc = `<circle r="29" fill="#fff6e6"/>`;
-const shapeDefs = SHAPES.map((d, i) => `<g id="w${i}">${disc}<path transform="scale(.92)" d="${d}" fill="${TINTS[i]}" stroke="${D}" stroke-width="3.5" stroke-linejoin="round"/></g>`).join('');
-// A real wallet gets two characters of its address, yours is yellow.
-const shape = key => key === null ? '' : typeof key === 'number' ? `<use href="#w${key}"/>`
-  : `<circle r="27" fill="${isMine(key) ? '#ffc928' : '#fff6e6'}" stroke="${D}" stroke-width="3.5"/><text y="8" text-anchor="middle" font-weight="700" font-size="${isMine(key) ? 21 : 24}" fill="${D}">${isMine(key) ? T.you : key.slice(2, 4)}</text>`;
-
+// ---------------------------------------------------------------- pictures
 const ICON = { shirt: '58 66 120 120', scarf: '95 84 98 98', balloon: '-11 -1 122 122', cape: '-3 49 148 148', boots: '88 158 78 78', hat: '103 -6 110 110', glasses: '113 48 88 88', suitcase: '149 146 76 76' };
-const icon = (i, at = '') => `<svg ${at} overflow="${i === 4 ? 'hidden' : 'visible'}" viewBox="${ICON[FABRICS[i].item]}"><g stroke="${D}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${ITEMS[FABRICS[i].item]}</g></svg>`;
-
-// The same picture the contract draws. A practice flea has no name tag.
-const poster = (f, wears = f.wears, cell = f.cell) => {
-  const svg = picture({ id: f.id || 0, nick: esc(f.name), dna: f.dna, wears, col: rowOf(cell) });
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(f.id ? svg : svg.replace(/<rect x="30"[^]*<\/text>/, '').replace('translate(32 16)', 'translate(32 34)'));
-};
+const icon = i => `<svg class="icon" overflow="${i === 4 ? 'hidden' : 'visible'}" viewBox="${ICON[FABRICS[i].item]}" aria-hidden="true"><g stroke="${D}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${ITEMS[FABRICS[i].item]}</g></svg>`;
+const bug = (f, id, attr = '') => `<svg ${attr} viewBox="0 0 240 225" overflow="visible" aria-hidden="true">${flea(f.dna, f.wears, id)}</svg>`;
+const badge = i => `<i class="badge">${icon(i)}</i>`;
+const pic = key => `<img alt="" data-nft="${key}">`;
+// Puts the real picture and the real name into every empty frame on the page.
+function paint() {
+  document.querySelectorAll('img[data-nft]:not([src]):not(.none)').forEach(el => nft(+el.dataset.nft).then(n => { if (n.image && !el.src) { el.onerror = () => { el.removeAttribute('src'); el.classList.add('none'); }; el.src = n.image; } else if (!n.image) el.classList.add('none'); }));
+  document.querySelectorAll('[data-name]').forEach(el => { const key = +el.dataset.name; nft(key).then(n => { if (!n.name) return; el.textContent = n.name; if (n.name === place(key)) el.nextElementSibling.firstChild.textContent = T.see; }); el.removeAttribute('data-name'); });
+}
+const put = (el, html) => { if (el.dataset.was === html) return; el.innerHTML = html; el.dataset.was = html; }; // the same picture again would make it blink
 
 // ---------------------------------------------------------------- sound
 let audio;
@@ -57,282 +47,173 @@ function tone(from, to, ms, type = 'sine', loud = .07, delay = 0) {
 const boing = () => { tone(160, 540, 170); tone(540, 230, 190, 'sine', .045, .17); };
 const ding = () => [660, 880, 1175].forEach((f, i) => tone(f, f * 1.01, 200, 'triangle', .06, i * .08));
 
-// ---------------------------------------------------------------- the quilt
-const P = 100, C = 94, S = .4;
-let geo, W, H;
-const xy = c => [geo.L + c % COLS * P, 20 + rowOf(c) * P];
-const board = $('quilt');
-function measure() {
-  const wide = board.getBoundingClientRect().width > 560;
-  geo = { wide, L: wide ? 148 : 18 };
-  W = geo.L + COLS * P + 104; H = ROWS * P + 34;
-  board.setAttribute('viewBox', `0 0 ${W} ${H}`);
+// ---------------------------------------------------------------- the stage
+const SHOWN = 12, star = () => game.naming() ? null : game.mine; // the flea on the stage: nobody while you choose where to hatch
+// The same wallet can hold hundreds of NFTs: show the useful ones first, at most three per collection.
+function chooseMates(list, f) {
+  const seen = {}, rank = k => (k === game.tip ? -2 : 0) - (f && gives(f, k, walletAt(k)) ? 1 : 0);
+  return [...list].sort((a, b) => rank(a) - rank(b) || a - b).filter(k => (seen[colOf(k)] = (seen[colOf(k)] || 0) + 1) <= 3).slice(0, SHOWN);
 }
-function drawBase() { // row names on the left, the item of each row on the right: pale until you have it
-  const wears = game.mine ? game.mine.wears : 0;
-  $('gBase').innerHTML = `<rect width="${W}" height="${H}" rx="28" fill="#4b0d26"/>` + FABRICS.map((_, i) => {
-    const y = 20 + i * P, x = geo.L + COLS * P + 2, on = has(wears, i);
-    return (geo.wide ? `<text x="${geo.L - 18}" y="${y + 56}" text-anchor="end" font-size="26" font-weight="500" fill="#f6b0c3">${T.fabric[i]}</text>` : '')
-      + `<g data-item="${i}"><title>${T.item[i]}</title>${on ? `<rect x="${x}" y="${y + 3}" width="88" height="88" rx="14" fill="#fff6e6"/>` : ''}<g opacity="${on ? 1 : .3}">${icon(i, `x="${x + 8}" y="${y + 11}" width="72" height="72"`)}</g></g>`;
-  }).join('');
+const guests = key => game.fleas.filter(f => f !== star() && f.at === key && !f.hidden).slice(0, 2).map(f => bug(f, 'g' + f.id, 'class="guest"')).join('');
+function card(key, f, cls = '') {
+  if (key < 0) return `<div class="nft ${cls} nobody"><span class="pic"></span><span class="cap">${T.edge}</span></div>`;
+  const i = colOf(key), item = f && gives(f, key, walletAt(key));
+  return `<button class="nft ${cls}${item ? ' new' : ''}${key === game.tip ? ' tip' : ''}" data-key="${key}" aria-label="${esc(T.jumpTo(place(key), item ? T.item[i] : ''))}">`
+    + `<span class="pic t${i}">${pic(key)}${item ? badge(i) : ''}${guests(key)}</span><span class="cap">${esc(COLLECTIONS[i].name)} <b>#${numOf(key)}</b></span></button>`;
 }
-function drawPatches() {
-  $('gPatch').innerHTML = game.own.map((_, c) => { const [x, y] = xy(c); return `<rect data-c="${c}" x="${x}" y="${y}" width="${C}" height="${C}" rx="12" fill="url(#f${rowOf(c)})"/>`; }).join('');
+function stage() {
+  const at = game.at, f = game.asIf(), stageEl = $('stage');
+  stageEl.classList.toggle('wait', !game.ready());
+  if (!world.ready || at < 0) { put($('now'), `<div class="nft main"><span class="pic load"></span></div>`); put($('prev'), ''); put($('next'), ''); $('mates').hidden = true; return; }
+  const m = moves(world, at, game.shut), w = walletAt(at), i = colOf(at), list = chooseMates(m.mates, f);
+  put($('now'), `<div class="nft main"><span class="pic t${i}">${pic(at)}${guests(at)}</span>${star() ? bug(star(), 'me', 'id="me"') : ''}</div>`
+    + `<div class="what"><h2 data-name="${at}">${esc(place(at))}</h2><p>${nftLink(at, place(at))}</p><p>${game.wallet && w === game.wallet ? T.livesYours : `${T.lives} ${link('address/' + w, short(w))}`}</p></div>`);
+  put($('prev'), card(m.prev, f, 'side')); put($('next'), card(m.next, f, 'side'));
+  $('mates').hidden = false;
+  put($('held'), list.map(k => card(k, f)).join('')); $('held').hidden = !list.length;
+  $('none').textContent = !m.mates.length ? T.matesNone : m.mates.length > list.length ? T.more(m.mates.length - list.length) : '';
+  paint();
 }
-// The shape sits in the middle of a patch. Under your flea it moves to the corner, so you still see whose patch it is.
-const spot = c => { const [x, y] = xy(c); return c === game.mine?.cell ? `translate(${x + 80} ${y + 80}) scale(.62)` : `translate(${x + 47} ${y + 47})`; };
-function drawShapes() {
-  const one = (key, c, plate = '') => `<g class="b" id="b${c}" transform="${spot(c)}">${plate}<g>${shape(key)}</g></g>`, me = game.mine?.cell;
-  $('gBtn').innerHTML = game.own.map((key, c) => c === me ? '' : one(key, c)).join('');
-  $('gSpot').innerHTML = game.mine ? one(game.own[me], me, '') : '';
+// The flea flies in an arc from the big picture to the one it jumps to.
+async function fly(key) {
+  boing();
+  const me = $('me'), to = document.querySelector(`#stage [data-key="${key}"] .pic`);
+  if (calm.matches || !me || !to) return;
+  const a = me.getBoundingClientRect(), b = to.getBoundingClientRect(), s = Math.min(.7, b.width / a.width * .8), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), up = 90 + Math.abs(dx) * .15;
+  me.style.zIndex = 5; me.closest('#now').style.zIndex = 5;
+  await me.animate([
+    { transform: 'none' }, { transform: 'translateY(8px) scale(1.08,.86)', offset: .12, easing: 'cubic-bezier(.2,.7,.4,1)' },
+    { transform: `translate(${dx * .55}px,${dy * .4 - up}px) scale(${(1 + s) / 2})`, offset: .55, easing: 'cubic-bezier(.6,0,.8,.5)' }, { transform: `translate(${dx}px,${dy}px) scale(${s})` }], { duration: 520, fill: 'forwards' }).finished.catch(() => {});
 }
-function drawGo() {
-  const f = game.asIf ? game.asIf() : game.mine, held = $('gGo').contains(document.activeElement) ? document.activeElement.dataset.c : null;
-  const rank = c => (c === game.tip ? 2 : 0) + (f && gives(f, c, game.own[c]) ? 1 : 0); // new items and the hint are drawn last, on top of their neighbours
-  $('gGo').innerHTML = game.reach().sort((a, b) => rank(a) - rank(b)).map(c => {
-    const [x, y] = xy(c), item = f && gives(f, c, game.own[c]), r = `x="${x - 1}" y="${y - 1}" width="${C + 2}" height="${C + 2}" rx="13"`;
-    return `<g class="go${item ? ' new' : ''}${c === game.tip ? ' tip' : ''}" role="button" tabindex="0" data-c="${c}" aria-label="${esc(T.aria(patchName(c), patchOf(game.own[c]), item ? T.item[rowOf(c)] : ''))}">`
-      + `<rect class="fill" ${r}/><rect ${r} stroke="${D}" stroke-width="${item ? 14 : 10}"/><rect ${r} stroke="${item ? '#ffc928' : '#fff6e6'}" stroke-width="${item ? 8 : 4}"/></g>`;
-  }).join('');
-  const near = f ? new Set([f.cell, ...game.reach()]) : null; // patches you cannot reach right now are in the shade
-  $('gDim').innerHTML = game.own.map((_, c) => { const [x, y] = xy(c); return near && near.size > 1 && !near.has(c) ? `<rect id="d${c}" x="${x}" y="${y}" width="${C}" height="${C}" rx="12"/>` : ''; }).join('');
-  $('gGo').classList.toggle('rest', !game.ready());
-  if (held !== null) ($('gGo').querySelector(`[data-c="${held}"]`) || $('gGo').querySelector('.go') || $('newQuilt')).focus({ preventScroll: true }); // keyboard players keep their place
-}
-function drawMe(wears) {
-  const f = game.mine, el = $('gMe');
-  if (!f) { el.innerHTML = ''; return; }
-  el.innerHTML = `<g class="arc"><g transform="translate(${game.left ? 94 : 0} -4) scale(${game.left ? -S : S} ${S})">${flea(f.dna, wears ?? f.wears, 'me')}</g></g>`;
-  const [x, y] = xy(f.cell); el.style.transform = `translate(${x}px,${y}px)`;
-}
-// Other fleas are small and sit in the top corner of a patch, several of them side by side.
-function drawOthers() {
-  const busy = {};
-  $('gBots').innerHTML = game.fleas.filter(f => f !== game.mine && !f.hidden).slice(-60).map(f => {
-    const n = busy[f.cell] = (busy[f.cell] || 0) + 1, [x, y] = xy(f.cell);
-    return `<g id="o${f.key}" class="other" style="transform:translate(${x}px,${y}px)"><g class="arc"><g transform="translate(${50 - (n - 1) % 3 * 26} ${-14 + ((n - 1) / 3 | 0) * 22}) scale(.21)">${flea(f.dna, f.wears, 'o' + f.key)}</g></g><title>${esc(f.name)}</title></g>`;
-  }).join('');
-}
-function hop(el, from, to, ms, delay = 0) {
-  if (calm.matches || from < 0 || from === to || !el) return;
-  const [x0, y0] = xy(from), [x1, y1] = xy(to), up = 50 + Math.hypot(x1 - x0, y1 - y0) * .22, opt = { duration: ms, delay, fill: 'backwards' };
-  el.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x1}px,${y1}px)` }], opt);
-  el.firstElementChild.animate([
-    { transform: 'none' }, { transform: 'translateY(5px) scale(1.08,.86)', offset: .1, easing: 'cubic-bezier(.2,.7,.4,1)' },
-    { transform: `translateY(${-up}px) scale(.95,1.07)`, offset: .52, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: 'translateY(3px) scale(1.12,.82)', offset: .92 }, { transform: 'none' }], opt);
-}
-function pop(c, old, delay) { // a patch is sold: the old shape fades away, the new one appears
-  const el = $('b' + c);
-  if (calm.matches || !el) return;
-  const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  ghost.setAttribute('transform', spot(c)); ghost.innerHTML = `<g>${shape(old)}</g>`; $('gFx').append(ghost);
-  const a = ghost.firstChild.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 420, delay, fill: 'both', easing: 'ease-in' });
-  a.onfinish = a.oncancel = () => ghost.remove();
-  el.lastElementChild.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 420, delay: delay + 260, fill: 'backwards' });
-}
-function rain() { // a light rain of shapes when the wardrobe is complete
+// On a phone the pressed NFT is often far down the page: bring the flea back into view.
+const lookUp = () => { if ($('now').getBoundingClientRect().top < 0) $('stage').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); };
+function rain() { // the wardrobe is complete
   if (calm.matches) return;
   for (let i = 0; i < 24; i++) {
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), x = Math.random() * W; g.innerHTML = `<use href="#w${i % 10}"/>`; $('gFx').append(g);
-    const a = g.animate([{ transform: `translate(${x}px,-60px)` }, { transform: `translate(${x + Math.random() * 160 - 80}px,${H + 60}px) rotate(${Math.random() * 720 - 360}deg)` }], { duration: 1500 + Math.random() * 1300, delay: Math.random() * 900, fill: 'both', easing: 'cubic-bezier(.4,.1,.9,.7)' });
-    a.onfinish = a.oncancel = () => g.remove();
+    const el = document.createElement('div'); el.className = 'drop'; el.innerHTML = icon(i % 8); el.style.left = Math.random() * 96 + 'vw'; document.body.append(el);
+    const a = el.animate([{ transform: 'translateY(-80px)' }, { transform: `translateY(105vh) rotate(${Math.random() * 720 - 360}deg)` }], { duration: 1600 + Math.random() * 1400, delay: Math.random() * 900, fill: 'both', easing: 'cubic-bezier(.4,.1,.9,.7)' });
+    a.onfinish = a.oncancel = () => el.remove();
   }
 }
-// Redraws everything. was: how things looked before the move, to animate jumps and sales.
-function draw(was) {
-  const f = game.mine;
-  drawBase(); drawPatches(); drawShapes(); drawGo(); drawOthers(); drawMe();
-  if (was) {
-    const jumped = f && was.cell !== undefined && was.cell !== f.cell;
-    if (jumped) {
-      boing(); drawMe(was.wears); hop($('gMe'), was.cell, f.cell, 430);
-      setTimeout(() => { if (game.mine === f) { drawMe(); drawBase(); if (f.wears !== was.wears) ding(); } }, calm.matches ? 0 : 430);
-    } else if (f && was.wears !== undefined && f.wears !== was.wears) ding();
-    const late = jumped ? 380 : 0;
-    game.fleas.forEach(o => { if (o !== f && was.at[o.key] !== undefined) hop($('o' + o.key), was.at[o.key], o.cell, 420, late); });
-    was.own.forEach((old, c) => { if (old !== game.own[c]) pop(c, old, late + 80); });
-    if (!calm.matches && jumped) for (const id of ['gGo', 'gSpot']) $(id).animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], 760);
-  }
-  panel(); diary(); others();
-}
-const snap = () => ({ own: game.own.slice(), cell: game.mine?.cell, wears: game.mine?.wears, at: Object.fromEntries(game.fleas.map(f => [f.key, f.cell])), dress: Object.fromEntries(game.fleas.map(f => [f.key, f.wears])) });
 
-// ---------------------------------------------------------------- the panel next to the quilt
-let talk = () => '', face = '';
-const say = fn => { talk = fn; $('msg').textContent = fn(); };
+// ---------------------------------------------------------------- the panel
 function panel() {
-  const f = game.mine;
-  $('portrait').hidden = !f;
-  if (f) {
-    const src = game.image || poster(f);
-    if (src !== face) $('portrait').src = face = src; // setting the same picture again would make it blink
-    $('portrait').alt = `${f.name}: ${T.item.filter((_, i) => has(f.wears, i)).join(', ')}`;
-  }
-  if (document.activeElement !== $('nick') || $('nick').readOnly) $('nick').value = f ? f.name : game.nick || ''; // never overwrite what is being typed
-  $('nick').readOnly = !!f && !game.rename; $('nick').classList.toggle('quiet', !!f);
-  $('count').textContent = f ? T.items(count(f.wears), ROWS) : '';
-  $('day').textContent = game.title();
-  $('msg').textContent = talk();
+  const f = star(), wears = f ? f.wears : 0, box = $('nick');
+  if (document.activeElement !== box || box.readOnly) box.value = f ? f.name : game.nick || ''; // never overwrite what is being typed
+  box.readOnly = !!f && !game.solo; box.classList.toggle('quiet', !!f); box.hidden = !f && !game.naming();
+  $('stat').textContent = f ? `${T.items(count(wears))}, ${T.jumps(f.jumps)}` : '';
+  put($('ward'), FABRICS.map((_, i) => `<li class="${wears >> i & 1 ? 'on' : ''}" title="${esc(`${big(T.item[i])}: ${COLLECTIONS[i].name}`)}">${icon(i)}</li>`).join(''));
+  $('msg').textContent = game.tell();
   game.controls();
 }
-
-// ---------------------------------------------------------------- the diary
 let wholeDiary = false;
 function diary() {
-  const f = game.mine, W2 = T.diary, box = $('posts');
-  let wears = 0, hops = 0; const said = {}; // phrases go round in a circle, so neighbouring entries never repeat
+  const f = game.mine, W = T.diary, said = {}; let wears = 0;
   const list = (f ? f.trail : []).map(s => {
-    const r = rowOf(s.cell), had = has(wears, r);
-    if (s.item) wears |= 1 << r;
-    if (s.kind === 'jump') hops++;
-    const kind = s.kind === 'born' ? 'born' : s.kind === 'wait' ? 'wait' : s.kind === 'ride' ? (s.item ? 'rideItem' : 'ride') : s.item ? 'item' : had ? 'have' : 'used';
-    const pool = W2[kind], map = { place: patchName(s.cell), of: patchOf(s.wallet), it: T.item[r], a: T.anItem[r] };
-    const when = game.solo ? (s.kind === 'ride' ? W2.night(s.day) : T.day(s.day)) : s.kind === 'ride' ? W2.moved : s.kind === 'born' ? W2.bornHead : W2.jump(hops);
-    const head = s.item ? big(T.item[r]) : s.kind === 'wait' ? '' : patchName(s.cell);
-    return { when: when + (head ? `: ${head}` : ''), time: s.time ? new Date(s.time * 1000).toLocaleString('en', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '', text: fill(pool[(said[kind] = (said[kind] ?? f.dna % 5) + 1) % pool.length], map), wears, s };
+    const i = colOf(s.key), had = wears >> i & 1; if (s.item) wears |= 1 << i;
+    const kind = s.kind === 'born' ? 'born' : s.kind === 'ride' ? (s.item ? 'rideItem' : 'ride') : s.item ? 'item' : had ? 'have' : 'used', words = W[kind];
+    const text = fill(words[(said[kind] = (said[kind] ?? f.dna % 5) + 1) % words.length], { p: place(s.key), a: T.anItem[i], it: T.item[i], w: big(who(s.wallet)) });
+    return { ...s, i, text, when: s.time ? new Date(s.time * 1000).toLocaleString('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '' };
   }).reverse();
-  box.innerHTML = list.slice(0, wholeDiary ? 999 : 3).map(p => `<li><img class="dot" alt="" loading="lazy" src="${poster({ ...f, id: 0 }, p.wears, p.s.cell)}"><div><h3>${esc(p.when)}</h3>${p.time ? `<time>${esc(p.time)}</time>` : ''}<p>${esc(p.text)}</p></div></li>`).join('') || `<li class="soft" style="display:block">${W2.empty}</li>`;
-  $('more').hidden = list.length <= 3; $('more').textContent = wholeDiary ? W2.less : W2.all;
+  put($('posts'), list.slice(0, wholeDiary ? 999 : 4).map(p => `<li><span class="pic t${p.i}">${pic(p.key)}${p.item ? badge(p.i) : ''}</span><div><h3>${nftLink(p.key, place(p.key))}</h3>${p.when ? `<time>${esc(p.when)}</time>` : ''}<p>${esc(p.text)}</p></div></li>`).join('') || `<li class="soft">${W.empty}</li>`);
+  $('more').hidden = list.length <= 4; $('more').textContent = wholeDiary ? W.less : W.all;
 }
+function others() { // all fleas of the game, the best dressed first
+  $('all').hidden = game.solo; if (game.solo) return;
+  const list = [...game.fleas].sort((a, b) => count(b.wears) - count(a.wears) || a.jumps - b.jumps), top = list.slice(0, 8);
+  if (game.mine && !top.includes(game.mine)) top.push(game.mine);
+  put($('others'), top.map(f => `<li>${bug(f, 'l' + f.id)}<div><b>${esc(f === game.mine ? T.others.you(f.name) : f.name)}</b><small>${esc(T.others.on(place(f.at)))}</small></div><span>${T.items(count(f.wears))}</span></li>`).join('') || `<li class="soft">${T.others.none}</li>`);
+}
+function draw() { stage(); panel(); diary(); others(); paint(); }
 
-// ---------------------------------------------------------------- all fleas, the best dressed first
-const count = w => { let n = 0; for (; w; w &= w - 1) n++; return n; };
-function others() {
-  const list = [...game.fleas].sort((a, b) => count(b.wears) - count(a.wears) || (a.done || 1e9) - (b.done || 1e9) || a.jumps - b.jumps), at = list.indexOf(game.mine), top = list.slice(0, 8);
-  if (at >= 8) top.push(game.mine);
-  $('others').innerHTML = top.map(f => `<li${f === game.mine ? ' class="me"' : ''}><svg viewBox="0 0 240 225" aria-hidden="true">${flea(f.dna, f.wears, 'l' + f.key)}</svg><b>${esc(f === game.mine ? T.others.you(f.name) : f.name)}</b><span>${T.others.score(count(f.wears), f.done && game.solo ? T.days(f.done) : '')}</span></li>`).join('') || `<li class="soft">${T.others.none}</li>`;
-}
-
-// ---------------------------------------------------------------- the rules: three small scenes made of the same patches
-function rulesArt() {
-  const patch = (x, y, f, ring = 0) => `<rect x="${x}" y="${y}" width="80" height="80" rx="11" fill="url(#f${f})"/>${ring ? `<rect x="${x + ring / 2}" y="${y + ring / 2}" width="${80 - ring}" height="${80 - ring}" rx="${11 - ring / 2}" fill="none" stroke="${ring > 4 ? '#ffc928' : D}" stroke-width="${ring}"/>` : ''}`;
-  const mark = (x, y, w, s = .85) => `<g transform="translate(${x} ${y}) scale(${s})"><use href="#w${w}"/></g>`, bug = (x, y, dna, wears, id) => `<g transform="translate(${x} ${y}) scale(.34)">${flea(dna, wears, id)}</g>`;
-  const arc = d => `<path d="${d}" fill="none" stroke="${D}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 8"/>`, box = s => `<svg viewBox="0 0 250 130" aria-hidden="true">${s}</svg>`;
-  return [
-    box(patch(0, 46, 2, 2.5) + patch(85, 46, 2) + patch(170, 46, 2, 2.5) + mark(40, 86, 8) + mark(210, 86, 4) + arc('M112 42C96 16 58 16 42 38') + arc('M138 42C154 16 192 16 208 38') + bug(85, 42, 0, 0, 'r1')),
-    box(patch(0, 46, 4) + patch(170, 46, 3, 5) + mark(210, 86, 5) + arc('M44 40C80 4 170 4 208 38') + bug(0, 42, 5, 16, 'r2') + mark(66, 112, 5, .5)),
-    box(patch(85, 46, 5) + bug(85, 42, 1, 32, 'r3') + mark(34, 86, 0) + mark(216, 86, 3) + arc('M56 86H78') + arc('M172 86H194')),
-  ];
-}
-function rules() {
-  const art = rulesArt();
-  $('ruleList').innerHTML = T.rules.list.map(([h, p], i) => `<li>${art[i]}<h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('');
-  $('ruleChain').textContent = withNet ? T.rules.chain : '';
-}
-
-// ---------------------------------------------------------------- practice: the whole game in the browser
-const today = () => { const d = new Date(); return Math.max(1, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 29)) / 864e5)); };
+// ---------------------------------------------------------------- try it: real NFTs, no wallet, no waiting
 const pet = store.get('pet') || { name: '', dna: Math.random() * 2 ** 32 >>> 0 };
+const now = () => Math.floor(Date.now() / 1000);
+const dice = n => Math.floor(Math.random() * n);
+function somewhere() { // a random living NFT
+  for (let k = 0; k < 500; k++) { const col = dice(COLLECTIONS.length), key = keyOf(col, dice(world.own[col].length)); if (ownerAt(world, key)) return key; }
+  return -1;
+}
 const solo = {
-  solo: true, rename: true, own: [], fleas: [], mine: null, left: false, tip: -1, lock: 0, par: 0,
-  start(no) {
-    const { own, starts } = makeQuilt(no);
-    Object.assign(this, { no, day: 1, own, left: false, tip: -1, par: 0 });
-    this.fleas = starts.map((_, i) => ({ ...newFlea(i ? '' : pet.name, i ? [357, 1186, 740][i - 1] : pet.dna), key: i }));
-    this.fleas.forEach((f, i) => arrive(f, starts[i], own[starts[i]], 1, 'born'));
-    this.mine = this.fleas[0]; this.names(); this.save();
+  solo: true, wallet: '', mine: null, at: -1, tip: -1, note: null, shut: new Set(), fleas: [], busy: false,
+  start() {
+    pet.dna = Math.random() * 2 ** 32 >>> 0; let key = -1;
+    for (let k = 0; k < 40; k++) { key = somewhere(); const f = newFlea('', 0); arrive(f, key, walletAt(key), 'born'); const n = nearest(world, f); if (n && n.jumps <= 2) break; } // a start with something to do
+    const f = newFlea(pet.name || NAMES[dice(NAMES.length)], pet.dna); arrive(f, key, walletAt(key), 'born', now()); this.take(f);
   },
-  names() { this.fleas.forEach((f, i) => { if (i) f.name = T.bots[i - 1]; }); if (!pet.name) this.mine.name = pet.name = NAMES[pet.dna % NAMES.length]; },
-  load() {
-    const s = store.get('solo');
-    if (!s || !Array.isArray(s.own) || s.own.length !== CELLS || s.fleas?.length !== 4 || !s.fleas.every(f => f.trail?.length)) return false;
-    Object.assign(this, { no: s.no, day: s.day, own: s.own, fleas: s.fleas, left: !!s.left });
-    this.mine = this.fleas[0]; this.names(); if (this.mine.done) this.par = best(this.no, this.mine.trail[0].cell);
+  take(f) { this.mine = f; this.at = f.at; this.tip = -1; this.note = null; this.save(); if (game === this) draw(); },
+  load() { // the flea stayed on a real NFT: maybe it was sold in the meantime
+    const f = store.get('real');
+    if (!f || !Array.isArray(f.trail) || !f.trail.length || !ownerAt(world, f.at)) return false;
+    const w = walletAt(f.at), last = f.trail.at(-1);
+    this.take(f);
+    if (w !== last.wallet) { const item = arrive(f, f.at, w, 'ride', now()); this.note = () => T.rode(place(f.at), who(w), item ? T.item[colOf(f.at)] : ''); this.save(); if (game === this) draw(); }
     return true;
   },
-  save() { store.set('solo', { no: this.no, day: this.day, own: this.own, fleas: this.fleas, left: this.left }); store.set('pet', pet); },
-  ready: () => true,
-  reach() { return this.mine.done ? [] : moves(this.own, this.mine.cell); },
-  title() { return T.day(this.day); },
-  // What to say about the last move. It all comes from the diary, so it survives a reload.
-  story() {
-    const f = this.mine, jump = f.trail.findLast(s => s.kind !== 'ride'), night = f.trail.slice(f.trail.lastIndexOf(jump) + 1), r = rowOf(jump.cell); // night: rides after that jump
-    if (f.done) {
-      const fast = this.fleas.slice(1).filter(o => o.done && o.done < f.done).sort((a, b) => a.done - b.done)[0];
-      return [T.done(T.days(f.done)), fast ? T.lost(fast.name, T.days(fast.done)) : T.first, this.par ? T.par(T.days(this.par)) : ''].join(' ');
-    }
-    const gift = night.filter(s => s.item), left = ROWS - count(f.wears) + gift.length;
-    const what = jump.kind === 'born' ? T.born(f.name, patchOf(jump.wallet)) : jump.kind === 'wait' ? T.waited : jump.item ? T.got(T.item[r], left)
-      : f.trail.some(s => s.item && rowOf(s.cell) === r && f.trail.indexOf(s) < f.trail.lastIndexOf(jump)) ? T.have(T.item[r]) : usedBy(jump.wallet);
-    return night.length ? `${what} ${T.rode(patchOf(night.at(-1).wallet), gift.length ? T.item[rowOf(gift[0].cell)] : '')}` : what;
+  save() { store.set('real', this.mine); store.set('pet', pet); },
+  ready() { return !this.busy; }, naming: () => false, asIf() { return this.mine; },
+  tell() {
+    if (!world.ready) return world.fail ? T.loadFail : T.loading;
+    if (this.note) return this.note();
+    const f = this.mine, s = f.trail.at(-1), i = colOf(s.key);
+    if (f.wears === ALL) return T.done(f.jumps);
+    if (s.kind === 'born') return T.born(f.name, place(s.key));
+    return s.item ? T.got(T.item[i], 8 - count(f.wears)) : f.trail.some(x => x !== s && x.item && colOf(x.key) === i) ? T.have(T.item[i]) : T.used(who(s.wallet));
   },
-  press(c) {
-    if (Date.now() < this.lock) return;
-    if (this.reach().includes(c)) return this.turn(c);
-    say(() => T.look(patchName(c), patchOf(this.own[c])) + ' ' + (c === this.mine.cell ? T.here : this.mine.done ? '' : T.far)); flash(c);
-  },
-  turn(c) {
-    const f = this.mine, was = snap();
-    this.lock = Date.now() + (calm.matches ? 0 : 450); this.tip = -1;
-    if (c >= 0) { if (c % COLS !== f.cell % COLS) this.left = c % COLS < f.cell % COLS; arrive(f, c, this.own[c], this.day, 'jump'); }
-    else f.trail.push({ day: this.day, cell: f.cell, wallet: this.own[f.cell], kind: 'wait', item: false });
-    this.fleas.forEach((o, i) => { if (!i) return; const t = botMove(this.own, o, rand(mix(this.no, 10 + i, this.day))); if (t >= 0) arrive(o, t, this.own[t], this.day, 'jump'); });
-    if (!f.done) for (const [cell, w] of salesOn(this.no, this.day, this.own)) {
-      this.own[cell] = w;
-      this.fleas.forEach(o => { if (o.cell === cell && !o.done) arrive(o, cell, w, this.day, 'ride'); });
-    }
-    if (f.done) { this.par = best(this.no, f.trail[0].cell); setTimeout(rain, 500); }
-    else this.day++;
-    say(() => this.story()); this.save(); draw(was);
+  async pick(key) {
+    if (this.busy) return;
+    this.busy = true; await fly(key);
+    const f = this.mine, item = arrive(f, key, walletAt(key), 'jump', now()), full = item && f.wears === ALL;
+    this.busy = false; this.take(f); lookUp();
+    if (item) ding();
+    if (full) setTimeout(rain, 300);
+    readAround(key).then(news => { if (news && game === this && this.at === key) draw(); }).catch(() => {});
   },
   controls() {
-    const over = !!this.mine.done;
     show('solo', true); show('chain', false);
-    $('wait').hidden = $('hint').hidden = over; $('copy').hidden = !over;
+    const over = this.mine?.wears === ALL; $('hint').hidden = over || !world.ready; $('copy').hidden = !over; $('again').hidden = !world.ready;
   },
 };
 const show = (cls, on) => document.querySelectorAll('.for-' + cls).forEach(el => { el.hidden = !on; });
-function flash(c) { // point at a patch: every patch of the same owner lights up
-  document.querySelectorAll('#quilt .hot').forEach(b => b.classList.remove('hot'));
-  if (c >= 0) game.own.forEach((k, i) => { if (k === game.own[c]) for (const id of ['b', 'd']) $(id + i)?.classList.add('hot'); });
+function hint() {
+  const f = game.asIf(), n = f && nearest(world, f, game.shut);
+  game.tip = n ? n.go : -1; game.note = () => n ? T.near(n.jumps, place(n.go), T.anItem[n.item]) : T.noWay; stage(); panel();
 }
-const play = no => { solo.start(no); say(() => solo.story()); if (game === solo) draw(); };
 
 // ---------------------------------------------------------------- controls
-board.addEventListener('click', e => { const g = e.target.closest('[data-c]'); if (g) game.press(+g.dataset.c); });
-board.addEventListener('keydown', e => {
-  const g = e.target.closest('.go');
-  if (!g) return;
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return game.press(+g.dataset.c); }
-  const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (!way) return;
-  e.preventDefault();
-  const [x, y] = xy(+g.dataset.c), all = [...$('gGo').children].map(el => { const [a, b] = xy(+el.dataset.c), along = (a - x) * way[0] + (b - y) * way[1], side = Math.abs((a - x) * way[1]) + Math.abs((b - y) * way[0]); return [along > 0 ? along + side * 2 : 1e9, el]; }).sort((a, b) => a[0] - b[0]);
-  if (all[0]?.[0] < 1e9) all[0][1].focus();
-});
-board.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { const g = e.target.closest('[data-c]'); flash(g ? +g.dataset.c : -1); } });
-board.addEventListener('pointerleave', () => flash(-1));
-$('wait').onclick = () => { if (Date.now() >= solo.lock) solo.turn(-1); };
-$('hint').onclick = () => {
-  const n = nearest(solo.own, solo.mine);
-  solo.tip = n ? n[0] : -1; drawGo();
-  say(() => n ? T.toItem(n[1], patchName(n[0])) : T.noWay);
-};
-$('again').onclick = () => play(solo.no);
-$('newQuilt').onclick = () => play(1000 + (Math.random() * 9000 | 0));
-$('nick').oninput = e => { if (game === solo) { pet.name = solo.mine.name = e.target.value.slice(0, 14); solo.save(); $('portrait').src = poster(solo.mine); } else game.nick = e.target.value; };
-$('nick').onchange = e => { if (game === solo) { if (!e.target.value.trim()) { pet.name = ''; solo.names(); } solo.save(); draw(); } };
-$('more').onclick = () => { wholeDiary = !wholeDiary; diary(); };
+$('stage').addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) game.pick(+b.dataset.key); });
+$('hint').onclick = hint;
+$('again').onclick = () => solo.start();
+$('copy').onclick = e => copy(T.share(solo.mine.jumps, /^http/.test(location.protocol) ? location.origin + location.pathname : ''), e.currentTarget);
+$('nick').oninput = e => { if (game.solo) { pet.name = solo.mine.name = e.target.value.slice(0, 14); solo.save(); } else game.nick = e.target.value; };
+$('nick').onchange = e => { if (game.solo && !e.target.value.trim()) { pet.name = ''; solo.mine.name = NAMES[0]; solo.save(); panel(); } };
+$('more').onclick = () => { wholeDiary = !wholeDiary; diary(); paint(); };
+$('sound').onclick = () => { sound = !sound; store.set('sound', sound); words(); if (sound) boing(); };
 async function copy(text, el) { // el: the button that says Copied for a second
   try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
   const old = el.textContent; el.textContent = T.copied; setTimeout(() => { if (el.textContent === T.copied) el.textContent = old; }, 1400);
 }
-$('copy').onclick = e => copy(T.share(T.days(solo.mine.done), T.days(solo.par), /^http/.test(location.protocol) ? location.origin + location.pathname : ''), e.currentTarget);
-$('sound').onclick = () => { sound = !sound; store.set('sound', sound); words(); if (sound) boing(); };
-
-// Put the words in place: data-t="path" gets a text, everything else is built from data.
 function words() {
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = el.dataset.t.split('.').reduce((o, k) => o[k], T); });
   document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', el.dataset.a.split('.').reduce((o, k) => o[k], T)));
   $('sound').setAttribute('aria-pressed', sound);
-  rules(); onWords();
+  put($('ruleList'), T.rules.list.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join(''));
+  put($('cols'), COLLECTIONS.map((c, i) => `<li><a href="${INK.scan}/token/${c.at}" target="_blank" rel="noopener"><span class="pic t${i}">${pic(keyOf(i, 37))}${badge(i)}</span><b>${esc(c.name)}</b><small>${esc(big(T.item[i]))}</small></a></li>`).join(''));
+  onWords();
 }
-
-$('defs').innerHTML = defs(FABRICS.map((_, i) => i)) + shapeDefs;
+{ // the fabrics as backgrounds: they show until the real picture is there
+  $('defs').innerHTML = defs(FABRICS.map((_, i) => i));
+  const css = FABRICS.map((f, i) => { const [, w, h] = /width="(\d+)" height="(\d+)"/.exec(f.tile); return `.t${i}{background:url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs>${f.tile}</defs><path fill="url(#f${i})" d="M0 0h${w}v${h}H0z"/></svg>`)}")}`; }).join('');
+  const el = document.createElement('style'); el.textContent = css; document.head.append(el);
+}
 game = solo;
-measure(); words();
-if (!solo.load()) solo.start(today());
-say(() => solo.story()); draw();
-let lastWidth = board.getBoundingClientRect().width;
-const onSize = new ResizeObserver(() => { if (Math.abs(board.getBoundingClientRect().width - lastWidth) < 2) return; const was = geo.wide; lastWidth = board.getBoundingClientRect().width; measure(); if (geo.wide !== was) draw(); });
-onSize.observe(board);
+words(); draw();
+async function begin() { // read the whole world, then let the flea in
+  for (let k = 0; !world.ready; k++) {
+    try { await readWorld(p => { $('bar').style.width = p * 100 + '%'; }); } catch (e) { console.warn(e); world.fail = true; panel(); await sleep(Math.min(15000, 2000 * (k + 1))); }
+  }
+  $('live').textContent = T.live(world.total); $('barBox').hidden = true;
+  if (!solo.load()) solo.start();
+  onWorld(); draw();
+}
+let onWorld = () => {};

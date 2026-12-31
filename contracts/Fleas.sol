@@ -240,6 +240,12 @@ contract Fleas is ERC721, Ownable {
         );
     }
 
+    /// Which of these wallets keep fleas out.
+    function doors(address[] calldata list) external view returns (bool[] memory shut) {
+        shut = new bool[](list.length);
+        for (uint256 i; i < list.length; ++i) shut[i] = closed[list[i]];
+    }
+
     /// Fleas starting from number first, at most count of them.
     function cards(uint256 first, uint256 count) external view returns (Card[] memory list) {
         uint256 last = first + count > total() + 1 ? total() + 1 : first + count;

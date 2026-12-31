@@ -1,7 +1,7 @@
 // Compiles the contracts with the solc package from npm and returns bytecode and ABI.
 const fs = require('fs'), path = require('path'), solc = require('solc'), root = path.join(__dirname, '..');
 const settings = { optimizer: { enabled: true, runs: 200 }, evmVersion: 'cancun', outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object'] } } };
-function compile(files = ['Fleas.sol', 'FleaArt.sol', 'TestQuilt.sol'], dir = 'contracts') {
+function compile(files = ['Fleas.sol', 'FleaArt.sol', 'Launch.sol', 'Owners.sol'], dir = 'contracts') {
   const sources = {};
   for (const f of files) sources[`${dir}/${f}`] = { content: fs.readFileSync(path.join(root, dir, f), 'utf8') };
   const load = p => { for (const at of [p, 'node_modules/' + p]) { const full = path.join(root, at); if (fs.existsSync(full)) return { contents: fs.readFileSync(full, 'utf8') }; } return { error: 'file not found: ' + p }; };

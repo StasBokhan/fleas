@@ -2,6 +2,6 @@
 export default {
   solidity: '0.8.28',
   networks: {
-    ink: { type: 'edr-simulated', chainType: 'op', chainId: 763373, blockGasLimit: 30_000_000n, initialBaseFeePerGas: 255n },
+    ink: { type: 'edr-simulated', chainType: 'op', chainId: 57073, blockGasLimit: 30_000_000n, initialBaseFeePerGas: 300n },
   },
 };
