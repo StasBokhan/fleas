@@ -25,10 +25,12 @@ const SHAPES = [
   'M0 19C-26 2-20-17-10-17-4-17 0-13 0-10 0-13 4-17 10-17 20-17 26 2 0 19z', `M${Array.from({ length: 10 }, (_, i) => { const a = i / 5 * Math.PI, q = i % 2 ? 10 : 22; return `${(q * Math.sin(a)).toFixed(1)} ${(-q * Math.cos(a)).toFixed(1)}`; }).join('L')}z`,
   'M0-18a18 18 0 1 0 .1 0zM0-8a8 8 0 1 1-.1 0z', 'M6-18a18 18 0 1 0 12 25A17 17 0 0 1 6-18z', 'M0-19 20 16H-20z', 'M-6-19H6V-6H19V6H6V19H-6V6H-19V-6H-6z',
 ];
-const shapeDefs = SHAPES.map((d, i) => `<path id="w${i}" d="${d}" fill="${D}" stroke="${D}" stroke-width="2" stroke-linejoin="round"/>`).join('');
-// A real wallet gets a circle with two characters of its address, yours is filled.
+const TINTS = ['#ffc21a', '#2f7de0', '#ff7fb6', '#ff7a1a', '#e0223f', '#4a45c4', '#18b7b2', '#4cae3d', '#a35be0', '#3b2a33'];
+const disc = `<circle r="29" fill="#fff6e6"/>`;
+const shapeDefs = SHAPES.map((d, i) => `<g id="w${i}">${disc}<path transform="scale(.92)" d="${d}" fill="${TINTS[i]}" stroke="${D}" stroke-width="3.5" stroke-linejoin="round"/></g>`).join('');
+// A real wallet gets two characters of its address, yours is yellow.
 const shape = key => key === null ? '' : typeof key === 'number' ? `<use href="#w${key}"/>`
-  : `<circle r="24" fill="${isMine(key) ? '#2f49d1' : '#fff'}" ${isMine(key) ? '' : `stroke="${D}" stroke-width="2.5"`}/><text y="8" text-anchor="middle" font-weight="600" font-size="${isMine(key) ? 20 : 24}" fill="${isMine(key) ? '#fff' : D}">${isMine(key) ? T.you : key.slice(2, 4)}</text>`;
+  : `<circle r="27" fill="${isMine(key) ? '#ffc928' : '#fff6e6'}" stroke="${D}" stroke-width="3.5"/><text y="8" text-anchor="middle" font-weight="700" font-size="${isMine(key) ? 21 : 24}" fill="${D}">${isMine(key) ? T.you : key.slice(2, 4)}</text>`;
 
 const ICON = { shirt: '58 66 120 120', scarf: '95 84 98 98', balloon: '-11 -1 122 122', cape: '-3 49 148 148', boots: '88 158 78 78', hat: '103 -6 110 110', glasses: '113 48 88 88', suitcase: '149 146 76 76' };
 const icon = (i, at = '') => `<svg ${at} overflow="${i === 4 ? 'hidden' : 'visible'}" viewBox="${ICON[FABRICS[i].item]}"><g stroke="${D}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${ITEMS[FABRICS[i].item]}</g></svg>`;
@@ -36,7 +38,7 @@ const icon = (i, at = '') => `<svg ${at} overflow="${i === 4 ? 'hidden' : 'visib
 // The same picture the contract draws. A practice flea has no name tag.
 const poster = (f, wears = f.wears, cell = f.cell) => {
   const svg = picture({ id: f.id || 0, nick: esc(f.name), dna: f.dna, wears, col: rowOf(cell) });
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(f.id ? svg : svg.replace(/<text[^]*<\/text>/, '').replace('translate(32 22)', 'translate(32 36)'));
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(f.id ? svg : svg.replace(/<rect x="30"[^]*<\/text>/, '').replace('translate(32 16)', 'translate(32 34)'));
 };
 
 // ---------------------------------------------------------------- sound
@@ -58,42 +60,42 @@ const ding = () => [660, 880, 1175].forEach((f, i) => tone(f, f * 1.01, 200, 'tr
 // ---------------------------------------------------------------- the quilt
 const P = 100, C = 94, S = .4;
 let geo, W, H;
-const xy = c => [geo.L + c % COLS * P, 4 + rowOf(c) * P];
+const xy = c => [geo.L + c % COLS * P, 20 + rowOf(c) * P];
 const board = $('quilt');
 function measure() {
   const wide = board.getBoundingClientRect().width > 560;
-  geo = { wide, L: wide ? 116 : 4 };
-  W = geo.L + COLS * P + 86; H = ROWS * P + 2;
+  geo = { wide, L: wide ? 148 : 18 };
+  W = geo.L + COLS * P + 104; H = ROWS * P + 34;
   board.setAttribute('viewBox', `0 0 ${W} ${H}`);
 }
 function drawBase() { // row names on the left, the item of each row on the right: pale until you have it
   const wears = game.mine ? game.mine.wears : 0;
-  $('gBase').innerHTML = FABRICS.map((_, i) => {
-    const y = 4 + i * P, x = geo.L + COLS * P + 8;
-    return (geo.wide ? `<text x="0" y="${y + 55}" font-size="24" fill="#5f6a96">${T.fabric[i]}</text>` : '')
-      + `<g data-item="${i}" opacity="${has(wears, i) ? 1 : .22}"><title>${T.item[i]}</title>${icon(i, `x="${x}" y="${y + 9}" width="76" height="76"`)}</g>`;
+  $('gBase').innerHTML = `<rect width="${W}" height="${H}" rx="28" fill="#4b0d26"/>` + FABRICS.map((_, i) => {
+    const y = 20 + i * P, x = geo.L + COLS * P + 2, on = has(wears, i);
+    return (geo.wide ? `<text x="${geo.L - 18}" y="${y + 56}" text-anchor="end" font-size="26" font-weight="500" fill="#f6b0c3">${T.fabric[i]}</text>` : '')
+      + `<g data-item="${i}"><title>${T.item[i]}</title>${on ? `<rect x="${x}" y="${y + 3}" width="88" height="88" rx="14" fill="#fff6e6"/>` : ''}<g opacity="${on ? 1 : .3}">${icon(i, `x="${x + 8}" y="${y + 11}" width="72" height="72"`)}</g></g>`;
   }).join('');
 }
 function drawPatches() {
   $('gPatch').innerHTML = game.own.map((_, c) => { const [x, y] = xy(c); return `<rect data-c="${c}" x="${x}" y="${y}" width="${C}" height="${C}" rx="12" fill="url(#f${rowOf(c)})"/>`; }).join('');
 }
 // The shape sits in the middle of a patch. Under your flea it moves to the corner, so you still see whose patch it is.
-const spot = c => { const [x, y] = xy(c); return c === game.mine?.cell ? `translate(${x + 80} ${y + 80}) scale(.68)` : `translate(${x + 47} ${y + 47})`; };
+const spot = c => { const [x, y] = xy(c); return c === game.mine?.cell ? `translate(${x + 80} ${y + 80}) scale(.62)` : `translate(${x + 47} ${y + 47})`; };
 function drawShapes() {
   const one = (key, c, plate = '') => `<g class="b" id="b${c}" transform="${spot(c)}">${plate}<g>${shape(key)}</g></g>`, me = game.mine?.cell;
   $('gBtn').innerHTML = game.own.map((key, c) => c === me ? '' : one(key, c)).join('');
-  $('gSpot').innerHTML = game.mine ? one(game.own[me], me, '<circle r="29" fill="#fff"/>') : '';
+  $('gSpot').innerHTML = game.mine ? one(game.own[me], me, '') : '';
 }
 function drawGo() {
   const f = game.asIf ? game.asIf() : game.mine, held = $('gGo').contains(document.activeElement) ? document.activeElement.dataset.c : null;
   const rank = c => (c === game.tip ? 2 : 0) + (f && gives(f, c, game.own[c]) ? 1 : 0); // new items and the hint are drawn last, on top of their neighbours
   $('gGo').innerHTML = game.reach().sort((a, b) => rank(a) - rank(b)).map(c => {
-    const [x, y] = xy(c), item = f && gives(f, c, game.own[c]), w = item ? 6 : 2.5;
+    const [x, y] = xy(c), item = f && gives(f, c, game.own[c]), r = `x="${x - 1}" y="${y - 1}" width="${C + 2}" height="${C + 2}" rx="13"`;
     return `<g class="go${item ? ' new' : ''}${c === game.tip ? ' tip' : ''}" role="button" tabindex="0" data-c="${c}" aria-label="${esc(T.aria(patchName(c), patchOf(game.own[c]), item ? T.item[rowOf(c)] : ''))}">`
-      + `<rect class="fill" x="${x}" y="${y}" width="${C}" height="${C}" rx="12"/><rect x="${x + w / 2}" y="${y + w / 2}" width="${C - w}" height="${C - w}" rx="${12 - w / 2}" stroke="${item ? '#2f49d1' : D}" stroke-width="${w}"/></g>`;
+      + `<rect class="fill" ${r}/><rect ${r} stroke="${D}" stroke-width="${item ? 14 : 10}"/><rect ${r} stroke="${item ? '#ffc928' : '#fff6e6'}" stroke-width="${item ? 8 : 4}"/></g>`;
   }).join('');
-  const near = f ? new Set([f.cell, ...game.reach()]) : null; // everything you cannot reach right now steps back
-  game.own.forEach((_, c) => { const far = !!near && near.size > 1 && !near.has(c); $('gPatch').children[c].classList.toggle('far', far); $('b' + c)?.classList.toggle('far', far); });
+  const near = f ? new Set([f.cell, ...game.reach()]) : null; // patches you cannot reach right now are in the shade
+  $('gDim').innerHTML = game.own.map((_, c) => { const [x, y] = xy(c); return near && near.size > 1 && !near.has(c) ? `<rect id="d${c}" x="${x}" y="${y}" width="${C}" height="${C}" rx="12"/>` : ''; }).join('');
   $('gGo').classList.toggle('rest', !game.ready());
   if (held !== null) ($('gGo').querySelector(`[data-c="${held}"]`) || $('gGo').querySelector('.go') || $('newQuilt')).focus({ preventScroll: true }); // keyboard players keep their place
 }
@@ -103,14 +105,12 @@ function drawMe(wears) {
   el.innerHTML = `<g class="arc"><g transform="translate(${game.left ? 94 : 0} -4) scale(${game.left ? -S : S} ${S})">${flea(f.dna, wears ?? f.wears, 'me')}</g></g>`;
   const [x, y] = xy(f.cell); el.style.transform = `translate(${x}px,${y}px)`;
 }
-// Other fleas are small and plain and sit in the top corner of a patch, several of them side by side.
-const PLAIN = `<path fill="none" stroke-width="15" d="${LEGS}${SHIN}"/><path fill="none" stroke-width="7" d="${FEELERS[0]}"/><path d="${BODY}"/><path d="${THIGH}"/><circle cx="160" cy="97" r="36"/>`;
-const plain = `<g id="mini" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="26" fill="#fff"><path fill="none" stroke-width="36" d="${LEGS}${SHIN}"/><path d="${BODY}"/><path d="${THIGH}"/><circle cx="160" cy="97" r="36"/></g><g stroke="#7f89b3" stroke-width="5" fill="#7f89b3">${PLAIN}</g></g>`;
+// Other fleas are small and sit in the top corner of a patch, several of them side by side.
 function drawOthers() {
   const busy = {};
   $('gBots').innerHTML = game.fleas.filter(f => f !== game.mine && !f.hidden).slice(-60).map(f => {
     const n = busy[f.cell] = (busy[f.cell] || 0) + 1, [x, y] = xy(f.cell);
-    return `<g id="o${f.key}" class="other" style="transform:translate(${x}px,${y}px)"><g class="arc"><g transform="translate(${54 - (n - 1) % 3 * 26} ${-8 + ((n - 1) / 3 | 0) * 22}) scale(.18)"><use href="#mini"/></g></g><title>${esc(f.name)}</title></g>`;
+    return `<g id="o${f.key}" class="other" style="transform:translate(${x}px,${y}px)"><g class="arc"><g transform="translate(${50 - (n - 1) % 3 * 26} ${-14 + ((n - 1) / 3 | 0) * 22}) scale(.21)">${flea(f.dna, f.wears, 'o' + f.key)}</g></g><title>${esc(f.name)}</title></g>`;
   }).join('');
 }
 function hop(el, from, to, ms, delay = 0) {
@@ -191,7 +191,7 @@ function diary() {
     const head = s.item ? big(T.item[r]) : s.kind === 'wait' ? '' : patchName(s.cell);
     return { when: when + (head ? `: ${head}` : ''), time: s.time ? new Date(s.time * 1000).toLocaleString('en', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '', text: fill(pool[(said[kind] = (said[kind] ?? f.dna % 5) + 1) % pool.length], map), wears, s };
   }).reverse();
-  box.innerHTML = list.slice(0, wholeDiary ? 999 : 3).map(p => `<li><svg class="dot" viewBox="0 0 94 94" aria-hidden="true"><path fill="url(#f${rowOf(p.s.cell)})" d="M0 0h94v94H0z"/>${p.s.item ? icon(rowOf(p.s.cell), 'x="11" y="11" width="72" height="72"') : ''}</svg><div><h3>${esc(p.when)}</h3>${p.time ? `<time>${esc(p.time)}</time>` : ''}<p>${esc(p.text)}</p></div></li>`).join('') || `<li class="soft" style="display:block">${W2.empty}</li>`;
+  box.innerHTML = list.slice(0, wholeDiary ? 999 : 3).map(p => `<li><img class="dot" alt="" loading="lazy" src="${poster({ ...f, id: 0 }, p.wears, p.s.cell)}"><div><h3>${esc(p.when)}</h3>${p.time ? `<time>${esc(p.time)}</time>` : ''}<p>${esc(p.text)}</p></div></li>`).join('') || `<li class="soft" style="display:block">${W2.empty}</li>`;
   $('more').hidden = list.length <= 3; $('more').textContent = wholeDiary ? W2.less : W2.all;
 }
 
@@ -200,12 +200,12 @@ const count = w => { let n = 0; for (; w; w &= w - 1) n++; return n; };
 function others() {
   const list = [...game.fleas].sort((a, b) => count(b.wears) - count(a.wears) || (a.done || 1e9) - (b.done || 1e9) || a.jumps - b.jumps), at = list.indexOf(game.mine), top = list.slice(0, 8);
   if (at >= 8) top.push(game.mine);
-  $('others').innerHTML = top.map(f => `<li${f === game.mine ? ' class="me"' : ''}><b>${esc(f === game.mine ? T.others.you(f.name) : f.name)}</b><span>${T.others.score(count(f.wears), f.done && game.solo ? T.days(f.done) : '')}</span></li>`).join('') || `<li class="soft">${T.others.none}</li>`;
+  $('others').innerHTML = top.map(f => `<li${f === game.mine ? ' class="me"' : ''}><svg viewBox="0 0 240 225" aria-hidden="true">${flea(f.dna, f.wears, 'l' + f.key)}</svg><b>${esc(f === game.mine ? T.others.you(f.name) : f.name)}</b><span>${T.others.score(count(f.wears), f.done && game.solo ? T.days(f.done) : '')}</span></li>`).join('') || `<li class="soft">${T.others.none}</li>`;
 }
 
 // ---------------------------------------------------------------- the rules: three small scenes made of the same patches
 function rulesArt() {
-  const patch = (x, y, f, ring = 0) => `<rect x="${x}" y="${y}" width="80" height="80" rx="11" fill="url(#f${f})"/>${ring ? `<rect x="${x + ring / 2}" y="${y + ring / 2}" width="${80 - ring}" height="${80 - ring}" rx="${11 - ring / 2}" fill="none" stroke="${ring > 4 ? '#2f49d1' : D}" stroke-width="${ring}"/>` : ''}`;
+  const patch = (x, y, f, ring = 0) => `<rect x="${x}" y="${y}" width="80" height="80" rx="11" fill="url(#f${f})"/>${ring ? `<rect x="${x + ring / 2}" y="${y + ring / 2}" width="${80 - ring}" height="${80 - ring}" rx="${11 - ring / 2}" fill="none" stroke="${ring > 4 ? '#ffc928' : D}" stroke-width="${ring}"/>` : ''}`;
   const mark = (x, y, w, s = .85) => `<g transform="translate(${x} ${y}) scale(${s})"><use href="#w${w}"/></g>`, bug = (x, y, dna, wears, id) => `<g transform="translate(${x} ${y}) scale(.34)">${flea(dna, wears, id)}</g>`;
   const arc = d => `<path d="${d}" fill="none" stroke="${D}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 8"/>`, box = s => `<svg viewBox="0 0 250 130" aria-hidden="true">${s}</svg>`;
   return [
@@ -282,7 +282,10 @@ const solo = {
   },
 };
 const show = (cls, on) => document.querySelectorAll('.for-' + cls).forEach(el => { el.hidden = !on; });
-function flash(c) { document.querySelectorAll('.b.hot').forEach(b => b.classList.remove('hot')); if (c >= 0) game.own.forEach((k, i) => { if (k === game.own[c]) $('b' + i)?.classList.add('hot'); }); }
+function flash(c) { // point at a patch: every patch of the same owner lights up
+  document.querySelectorAll('#quilt .hot').forEach(b => b.classList.remove('hot'));
+  if (c >= 0) game.own.forEach((k, i) => { if (k === game.own[c]) for (const id of ['b', 'd']) $(id + i)?.classList.add('hot'); });
+}
 const play = no => { solo.start(no); say(() => solo.story()); if (game === solo) draw(); };
 
 // ---------------------------------------------------------------- controls
@@ -325,7 +328,7 @@ function words() {
   rules(); onWords();
 }
 
-$('defs').innerHTML = defs(FABRICS.map((_, i) => i)) + shapeDefs + plain;
+$('defs').innerHTML = defs(FABRICS.map((_, i) => i)) + shapeDefs;
 game = solo;
 measure(); words();
 if (!solo.load()) solo.start(today());

@@ -60,7 +60,7 @@ contract FleaArt is IFleaArt {
         return string.concat(
             '<g stroke-linecap="round" stroke-linejoin="round" stroke="${A.D}" stroke-width="5">',
             ${q(A.HALO)},
-            '<use href="#b" stroke="#fff" stroke-width="13"/><g id="b">', _body(dna, wears), '</g></g>'
+            '<use href="#b" stroke="#fff6e6" stroke-width="15"/><g id="b">', _body(dna, wears), '</g></g>'
         );
     }
 
@@ -69,7 +69,7 @@ contract FleaArt is IFleaArt {
         string memory s = string.concat(_it(w, 2), _legs(k), _it(w, 0), _thigh(k));
         s = string.concat(s, _it(w, 3), _it(w, 4), _it(w, 7));
         s = string.concat(s, _head(k, (dna >> 5) % 3), _eyes((dna >> 8) % 3));
-        s = string.concat(s, '<path fill="#f2949c" d="', _mouth((dna >> 11) % 3), '"/>');
+        s = string.concat(s, '<path fill="#ff8fa3" d="', _mouth((dna >> 11) % 3), '"/>');
         return string.concat(s, _it(w, 1), _it(w, 6), _it(w, 5));
     }
 

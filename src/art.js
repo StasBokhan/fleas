@@ -1,24 +1,24 @@
 // The drawings: eight fabrics, eight items and the flea itself.
 // One source for both the site and the contract: tools/build.js copies these strings into contracts/FleaArt.sol.
-const D = '#26336b'; // one ink for every line
+const D = '#2b0716'; // outline
 
 const FABRICS = [
   { id: 'stripes', item: 'shirt', en: ['Stripes', 'Sailor shirt'],
-    tile: `<pattern id="f0" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="#cddcf3" d="M0 0h24v24H0z"/><path fill="#b9cdec" d="M0 0h24v11H0z"/></pattern>` },
+    tile: `<pattern id="f0" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="#fff6e6" d="M0 0h24v24H0z"/><path fill="#26407f" d="M0 0h24v11H0z"/></pattern>` },
   { id: 'tartan', item: 'scarf', en: ['Tartan', 'Scarf'],
-    tile: `<pattern id="f1" width="48" height="48" patternUnits="userSpaceOnUse"><path fill="#f5cfd0" d="M0 0h48v48H0z"/><path fill="#e59aa2" opacity=".4" d="M0 8h48v15H0zM8 0h15v48H8z"/></pattern>` },
+    tile: `<pattern id="f1" width="40" height="40" patternUnits="userSpaceOnUse"><path fill="#e0262f" d="M0 0h40v40H0z"/><path fill="#2b0716" opacity=".42" d="M0 6h40v13H0zM6 0h13v40H6z"/><path fill="#ffe3a0" d="M0 29h40v3H0zM29 0h3v40h-3z"/></pattern>` },
   { id: 'dots', item: 'balloon', en: ['Dots', 'Balloon'],
-    tile: `<pattern id="f2" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="#f9e7ae" d="M0 0h32v32H0z"/><g fill="#efd07a"><circle cx="8" cy="8" r="4.5"/><circle cx="24" cy="24" r="4.5"/></g></pattern>` },
+    tile: `<pattern id="f2" width="30" height="30" patternUnits="userSpaceOnUse"><path fill="#ffc928" d="M0 0h30v30H0z"/><circle cx="8" cy="8" r="5.5" fill="#d3204a"/><circle cx="23" cy="23" r="5.5" fill="#d3204a"/></pattern>` },
   { id: 'stars', item: 'cape', en: ['Stars', 'Cape'],
-    tile: `<pattern id="f3" width="40" height="40" patternUnits="userSpaceOnUse"><path fill="#d8d0f1" d="M0 0h40v40H0z"/><path fill="#bfb1e6" d="m11 2 2.6 6 6.4.6-4.8 4.3 1.4 6.4L11 16l-5.6 3.3 1.4-6.4L2 8.6 8.4 8zM31 23l2 4.5 4.9.5-3.7 3.3 1 4.9-4.2-2.6-4.2 2.6 1-4.9-3.7-3.3 4.9-.5z"/></pattern>` },
+    tile: `<pattern id="f3" width="40" height="40" patternUnits="userSpaceOnUse"><path fill="#3a2b86" d="M0 0h40v40H0z"/><path fill="#ffd95a" d="m11 2 2.6 6 6.4.6-4.8 4.3 1.4 6.4L11 16l-5.6 3.3 1.4-6.400L2 8.6 8.4 8zM31 23l2 4.5 4.9.5-3.7 3.3 1 4.9-4.2-2.6-4.2 2.6 1-4.9-3.7-3.3 4.9-.5z"/></pattern>` },
   { id: 'waves', item: 'boots', en: ['Waves', 'Boots'],
-    tile: `<pattern id="f4" width="36" height="20" patternUnits="userSpaceOnUse"><path fill="#c4e8e3" d="M0 0h36v20H0z"/><path fill="none" stroke="#9fd6cf" stroke-width="4" d="M-1 13c7 0 7-7 10-7s3 7 10 7 7-7 10-7 3 7 10 7"/></pattern>` },
+    tile: `<pattern id="f4" width="32" height="18" patternUnits="userSpaceOnUse"><path fill="#12a0a8" d="M0 0h32v18H0z"/><path fill="none" stroke="#d6fbf6" stroke-width="4" d="M-1 12c6 0 6-7 9-7s3 7 9 7 6-7 9-7 3 7 9 7"/></pattern>` },
   { id: 'daisies', item: 'hat', en: ['Daisies', 'Hat'],
-    tile: `<pattern id="f5" width="44" height="44" patternUnits="userSpaceOnUse"><path fill="#d3eac5" d="M0 0h44v44H0z"/><path stroke="#b2d79e" stroke-width="4" stroke-linecap="round" d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17M33 27v14M26 34h14M28 29l10 10M38 29 28 39"/></pattern>` },
+    tile: `<pattern id="f5" width="44" height="44" patternUnits="userSpaceOnUse"><path fill="#3f9d4b" d="M0 0h44v44H0z"/><path stroke="#fff" stroke-width="6" stroke-linecap="round" d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17M33 27v14M26 34h14M28 29l10 10M38 29 28 39"/><circle cx="12" cy="12" r="4" fill="#ffc21a"/><circle cx="33" cy="34" r="4" fill="#ffc21a"/></pattern>` },
   { id: 'checks', item: 'glasses', en: ['Checks', 'Glasses'],
-    tile: `<pattern id="f6" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="#e6e9f1" d="M0 0h32v32H0z"/><path fill="#cfd5e4" d="M0 0h16v16H0zM16 16h16v16H16z"/></pattern>` },
+    tile: `<pattern id="f6" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="#fff1dc" d="M0 0h32v32H0z"/><path fill="#7a2348" d="M0 0h16v16H0zM16 16h16v16H16z"/></pattern>` },
   { id: 'leopard', item: 'suitcase', en: ['Leopard', 'Suitcase'],
-    tile: `<pattern id="f7" width="46" height="46" patternUnits="userSpaceOnUse"><path fill="#f9dbbd" d="M0 0h46v46H0z"/><g fill="#efbd8d"><circle cx="11" cy="12" r="5.5"/><circle cx="34" cy="9" r="4"/><circle cx="25" cy="29" r="6"/><circle cx="41" cy="33" r="4"/><circle cx="8" cy="37" r="4"/></g></pattern>` },
+    tile: `<pattern id="f7" width="46" height="46" patternUnits="userSpaceOnUse"><path fill="#f59331" d="M0 0h46v46H0z"/><g fill="#b4541a" stroke="#3b1408" stroke-width="4" stroke-dasharray="11 5"><circle cx="11" cy="12" r="6"/><circle cx="35" cy="9" r="5"/><circle cx="24" cy="29" r="6.5"/><circle cx="42" cy="34" r="5"/><circle cx="7" cy="38" r="5"/></g></pattern>` },
 ];
 
 // Items share the flea's 240 by 240 coordinates.
@@ -35,8 +35,8 @@ const ITEMS = {
 
 // Body colours: main, light, dark. The last one is the rare golden flea.
 const SKINS = [
-  ['#e08a5f', '#f5c3a5', '#b3633c'], ['#a98bd0', '#d3c0ea', '#7d5fa8'], ['#8893b5', '#bcc4da', '#616c90'], ['#e67f78', '#f7bdb7', '#b85750'],
-  ['#b58a6b', '#dcc0a9', '#8a6347'], ['#6fa6d6', '#b5d3ee', '#467db0'], ['#dd7fa0', '#f4bccd', '#ac5677'], ['#e8b93e', '#fae3a0', '#b48a1c'],
+  ['#c96f35', '#f2b27a', '#7a3513'], ['#8a4c9c', '#c993d6', '#4c2059'], ['#5b647c', '#a3adc4', '#2d3347'], ['#e2603a', '#ffb08f', '#8c2c12'],
+  ['#84502f', '#c79871', '#472412'], ['#3286b0', '#8ccbe6', '#154a68'], ['#c23350', '#f58d9f', '#6b1226'], ['#e6b325', '#fff0a8', '#87600a'],
 ];
 const FEELERS = [
   'M147 66c-3-14-9-22-19-27M170 64c2-14 9-22 20-26',
@@ -44,9 +44,9 @@ const FEELERS = [
   'M146 67c-9-8-19-11-30-9M170 64c0-13 4-24 12-32',
 ];
 const EYES = [
-  `<circle cx="151" cy="93" r="12.5" fill="#fff"/><circle cx="180" cy="90" r="10.5" fill="#fff"/><g fill="#26336b" stroke="none"><circle cx="155" cy="94" r="6"/><circle cx="183" cy="91" r="5.2"/></g>`,
-  `<circle cx="151" cy="93" r="12.5" fill="#fff"/><circle cx="180" cy="90" r="10.5" fill="#fff"/><g fill="#26336b" stroke="none"><path d="M138 92a13 13 0 0 1 26 0zM169 89a11 11 0 0 1 22 0z" opacity=".55"/><circle cx="154" cy="97" r="5.5"/><circle cx="182" cy="94" r="4.8"/></g>`,
-  `<circle cx="150" cy="92" r="14.5" fill="#fff"/><circle cx="180" cy="91" r="9" fill="#fff"/><g fill="#26336b" stroke="none"><circle cx="153" cy="92" r="4.5"/><circle cx="182" cy="91" r="4"/></g>`,
+  `<circle cx="151" cy="93" r="12.5" fill="#fff"/><circle cx="180" cy="90" r="10.5" fill="#fff"/><g fill="#2b0716" stroke="none"><circle cx="155" cy="94" r="6"/><circle cx="183" cy="91" r="5.2"/></g>`,
+  `<circle cx="151" cy="93" r="12.5" fill="#fff"/><circle cx="180" cy="90" r="10.5" fill="#fff"/><g fill="#2b0716" stroke="none"><path d="M138 92a13 13 0 0 1 26 0zM169 89a11 11 0 0 1 22 0z" opacity=".55"/><circle cx="154" cy="97" r="5.5"/><circle cx="182" cy="94" r="4.8"/></g>`,
+  `<circle cx="150" cy="92" r="14.5" fill="#fff"/><circle cx="180" cy="91" r="9" fill="#fff"/><g fill="#2b0716" stroke="none"><circle cx="153" cy="92" r="4.5"/><circle cx="182" cy="91" r="4"/></g>`,
 ];
 const MOUTHS = [
   'M156 114c5 6 14 6 20-1',
@@ -73,13 +73,13 @@ function body(dna, wears) {
     + it(3) + it(4) + it(7)
     + `<path fill="none" d="${FEELERS[k.feelers]}"/>`
     + `<circle cx="160" cy="97" r="36" fill="${mid}"/><path fill="${light}" stroke="none" d="M135 116c10 16 34 18 48 4-14 5-32 5-48-4z"/>`
-    + EYES[k.eyes] + `<path fill="#f2949c" d="${MOUTHS[k.mouth]}"/>`
+    + EYES[k.eyes] + `<path fill="#ff8fa3" d="${MOUTHS[k.mouth]}"/>`
     + it(1) + it(6) + it(5);
 }
 // A light border under the flea keeps it readable on any fabric.
-const HALO = `<path fill="none" stroke="#fff" stroke-width="22" d="${LEGS}${SHIN}"/>`;
+const HALO = `<path fill="none" stroke="#fff6e6" stroke-width="24" d="${LEGS}${SHIN}"/>`;
 const flea = (dna, wears, id = 'b') => `<g stroke-linecap="round" stroke-linejoin="round" stroke="${D}" stroke-width="5">${HALO}`
-  + `<use href="#${id}" stroke="#fff" stroke-width="13"/><g id="${id}">${body(dna, wears)}</g></g>`;
+  + `<use href="#${id}" stroke="#fff6e6" stroke-width="15"/><g id="${id}">${body(dna, wears)}</g></g>`;
 const defs = list => list.map(i => FABRICS[i].tile).join('');
 
 // The NFT picture: the fabric the flea sits on right now, the flea and a name tag.
@@ -90,8 +90,8 @@ function picture({ id, nick, dna, wears, col }) {
     + `${nick} #${id}` + FRAME[2];
 }
 const FRAME = [
-  `<g transform="translate(32 22)">`,
-  `</g><text x="150" y="276" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-weight="700" font-size="18" fill="${D}">`,
+  `<g transform="translate(32 16)">`,
+  `</g><rect x="30" y="244" width="240" height="38" rx="19" fill="#fff6e6"/><text x="150" y="269" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-weight="700" font-size="17" fill="#4b0d26">`,
   `</text></svg>`,
 ];
 module.exports = { FABRICS, ITEMS, SKINS, FEELERS, EYES, MOUTHS, LEGS, THIGH, SHIN, BODY, BELLY, HALO, FRAME, D, look, has, body, flea, defs, picture };
